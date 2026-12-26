@@ -2,7 +2,9 @@
 import { storeToRefs } from "pinia";
 import Button from "primevue/button";
 import Message from "primevue/message";
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { isEditableKeyboardTarget, playerHotkeyActionFromKeyboardEvent } from "@/playerHotkeys";
+import { showTrackNotification } from "@/playerNotification";
 import { usePlayerStore } from "@/stores/player";
 
 const player = usePlayerStore();
@@ -14,6 +16,7 @@ const playing = ref(false);
 const playLabel = computed(() => (playing.value ? "Пауза" : "Играть"));
 const playIcon = computed(() => (playing.value ? "pi pi-pause" : "pi pi-play"));
 const artistLabel = computed(() => track.value?.artist?.trim() || "Неизвестный исполнитель");
+const canSkipPrevious = computed(() => Boolean(track.value) && !loading.value);
 
 watch(audioUrl, async (url) => {
   if (!url) {
@@ -32,12 +35,16 @@ watch(audioUrl, async (url) => {
   }
 });
 
-async function onToggle(): Promise<void> {
+watch(
+  [track, playing],
+  ([current, isPlaying]) => {
+    syncMediaSession(current, isPlaying);
+  },
+  { immediate: true },
+);
+
+async function playCurrentOrRandom(): Promise<void> {
   const audio = audioRef.value;
-  if (playing.value && audio) {
-    audio.pause();
-    return;
-  }
   if (audioUrl.value && audio && !audio.ended) {
     try {
       await audio.play();
@@ -49,11 +56,37 @@ async function onToggle(): Promise<void> {
   await player.loadRandomTrack();
 }
 
+function pauseCurrent(): void {
+  audioRef.value?.pause();
+}
+
+async function onToggle(): Promise<void> {
+  if (playing.value) {
+    pauseCurrent();
+    return;
+  }
+  await playCurrentOrRandom();
+}
+
 async function onPrevious(): Promise<void> {
-  await player.playPrevious();
+  if (loading.value || !track.value) {
+    return;
+  }
+  if (canGoPrevious.value) {
+    await player.playPrevious();
+    return;
+  }
+  const audio = audioRef.value;
+  if (!audio) {
+    return;
+  }
+  audio.currentTime = 0;
 }
 
 async function onNext(): Promise<void> {
+  if (loading.value) {
+    return;
+  }
   await player.playNext();
 }
 
@@ -65,7 +98,109 @@ function onPause(): void {
   playing.value = false;
 }
 
+async function notifyCurrentTrack(): Promise<void> {
+  const current = track.value;
+  if (!current) {
+    return;
+  }
+  await showTrackNotification(current);
+}
+
+async function onKeyboardPlayPause(): Promise<void> {
+  if (loading.value) {
+    return;
+  }
+  await onToggle();
+  await notifyCurrentTrack();
+}
+
+async function onMediaSessionPlay(): Promise<void> {
+  await playCurrentOrRandom();
+  await notifyCurrentTrack();
+}
+
+async function onMediaSessionPause(): Promise<void> {
+  pauseCurrent();
+  await notifyCurrentTrack();
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  if (isEditableKeyboardTarget(event.target)) {
+    return;
+  }
+  const action = playerHotkeyActionFromKeyboardEvent(event);
+  if (!action) {
+    return;
+  }
+  event.preventDefault();
+  if (action === "previous") {
+    void onPrevious();
+    return;
+  }
+  if (action === "next") {
+    void onNext();
+    return;
+  }
+  void onKeyboardPlayPause();
+}
+
+function syncMediaSession(current: typeof track.value, isPlaying: boolean): void {
+  if (!("mediaSession" in navigator)) {
+    return;
+  }
+  const session = navigator.mediaSession;
+  if (!current) {
+    session.metadata = null;
+    session.playbackState = "none";
+    return;
+  }
+  session.metadata = new MediaMetadata({
+    title: current.title,
+    artist: current.artist?.trim() || "Неизвестный исполнитель",
+  });
+  session.playbackState = isPlaying ? "playing" : "paused";
+}
+
+function bindMediaSession(): void {
+  if (!("mediaSession" in navigator)) {
+    return;
+  }
+  const session = navigator.mediaSession;
+  session.setActionHandler("previoustrack", () => {
+    void onPrevious();
+  });
+  session.setActionHandler("nexttrack", () => {
+    void onNext();
+  });
+  session.setActionHandler("play", () => {
+    void onMediaSessionPlay();
+  });
+  session.setActionHandler("pause", () => {
+    void onMediaSessionPause();
+  });
+}
+
+function unbindMediaSession(): void {
+  if (!("mediaSession" in navigator)) {
+    return;
+  }
+  const session = navigator.mediaSession;
+  session.setActionHandler("previoustrack", null);
+  session.setActionHandler("nexttrack", null);
+  session.setActionHandler("play", null);
+  session.setActionHandler("pause", null);
+  session.metadata = null;
+  session.playbackState = "none";
+}
+
+onMounted(() => {
+  window.addEventListener("keydown", onKeydown, true);
+  bindMediaSession();
+});
+
 onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKeydown, true);
+  unbindMediaSession();
   audioRef.value?.pause();
   player.reset();
 });
@@ -83,7 +218,7 @@ onBeforeUnmount(() => {
           rounded
           aria-label="Предыдущий трек"
           class="skip-btn"
-          :disabled="!canGoPrevious || loading"
+          :disabled="!canSkipPrevious"
           @click="onPrevious"
         />
         <Button
