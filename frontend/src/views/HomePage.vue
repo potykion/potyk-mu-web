@@ -3,7 +3,6 @@ import { storeToRefs } from "pinia";
 import Button from "primevue/button";
 import Message from "primevue/message";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
-import { RouterLink } from "vue-router";
 import { usePlayerStore } from "@/stores/player";
 
 const player = usePlayerStore();
@@ -74,33 +73,33 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="page">
-    <h1>Potyk Mu</h1>
-    <p class="lead">Случайный трек из локальной библиотеки.</p>
-
-    <Message v-if="error" severity="error" :closable="false">{{ error }}</Message>
+    <Message v-if="error" severity="error" :closable="false" class="error">{{ error }}</Message>
 
     <section class="player">
       <div class="controls">
         <Button
-          label="Пред. трек"
           icon="pi pi-step-backward"
           severity="secondary"
+          rounded
+          aria-label="Предыдущий трек"
+          class="skip-btn"
           :disabled="!canGoPrevious || loading"
           @click="onPrevious"
         />
         <Button
-          :label="playLabel"
           :icon="playIcon"
           :loading="loading"
+          :aria-label="playLabel"
           rounded
           class="play-btn"
           @click="onToggle"
         />
         <Button
-          label="След. трек"
           icon="pi pi-step-forward"
-          icon-pos="right"
           severity="secondary"
+          rounded
+          aria-label="Следующий трек"
+          class="skip-btn"
           :disabled="loading"
           @click="onNext"
         />
@@ -110,7 +109,6 @@ onBeforeUnmount(() => {
         <div class="title">{{ track.title }}</div>
         <div class="artist">{{ artistLabel }}</div>
       </div>
-      <p v-else class="muted">Нажми «Играть», чтобы запустить случайный трек.</p>
 
       <audio
         v-if="audioUrl"
@@ -123,60 +121,77 @@ onBeforeUnmount(() => {
         @ended="onPause"
       />
     </section>
-
-    <div class="actions">
-      <RouterLink :to="{ name: 'settings' }">
-        <Button label="Настройки" icon="pi pi-cog" severity="secondary" text />
-      </RouterLink>
-    </div>
   </main>
 </template>
 
 <style scoped>
 .page {
-  max-width: 48rem;
-  margin: 0 auto;
+  min-height: calc(100vh - 4rem);
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
 }
 
-h1 {
-  margin: 0;
-  font-size: 1.6rem;
-}
-
-.lead {
-  margin: 0;
-  color: #475569;
+.error {
+  width: min(28rem, 100%);
 }
 
 .player {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 1.25rem;
-  border: 1px solid #e2e8f0;
-  background: rgba(255, 255, 255, 0.92);
+  align-items: center;
+  gap: 1.25rem;
+  width: min(28rem, 100%);
 }
 
 .controls {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.skip-btn {
+  --p-button-icon-only-width: 3.25rem;
+  --p-button-secondary-background: #ffffff;
+  --p-button-secondary-hover-background: #f8fafc;
+  --p-button-secondary-active-background: #e2e8f0;
+  --p-button-secondary-border-color: #94a3b8;
+  --p-button-secondary-hover-border-color: #64748b;
+  --p-button-secondary-active-border-color: #64748b;
+  --p-button-secondary-color: #334155;
+  --p-button-secondary-hover-color: #0f172a;
+  --p-button-secondary-active-color: #0f172a;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+}
+
+.skip-btn :deep(.p-button-icon) {
+  font-size: 1.15rem;
 }
 
 .play-btn {
-  min-width: 8.5rem;
+  --p-button-icon-only-width: 7rem;
+  width: 7rem;
+  height: 7rem;
+  padding: 0;
+}
+
+.play-btn :deep(.p-button-icon) {
+  font-size: 2.5rem;
 }
 
 .meta {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 0.25rem;
+  text-align: center;
 }
 
 .title {
@@ -188,17 +203,7 @@ h1 {
   color: #475569;
 }
 
-.muted {
-  margin: 0;
-  color: #64748b;
-}
-
 .audio {
   width: 100%;
-}
-
-.actions {
-  display: flex;
-  gap: 0.75rem;
 }
 </style>

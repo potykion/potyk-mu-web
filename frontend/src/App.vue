@@ -14,8 +14,6 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const showShell = computed(() => !route.meta.public);
-const isLocal = import.meta.env.DEV;
-const localWatermarkCount = 20;
 
 const activeSection = computed(() => {
   const section = route.matched.find((record) => record.meta.section)?.meta.section;
@@ -49,11 +47,6 @@ async function onLogout(): Promise<void> {
 </script>
 
 <template>
-  <div v-if="isLocal" class="local-watermarks" aria-hidden="true">
-    <span v-for="index in localWatermarkCount" :key="index" class="local-watermark">
-      ЛОКАЛКА
-    </span>
-  </div>
   <div class="app-shell">
     <div v-if="showShell" class="app-top">
       <Menubar :model="items" class="app-bar">
@@ -105,30 +98,6 @@ async function onLogout(): Promise<void> {
   position: sticky;
   top: 0;
   z-index: 10;
-}
-
-.local-watermarks {
-  position: fixed;
-  z-index: 0;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  grid-template-rows: repeat(4, 1fr);
-  align-items: center;
-  justify-items: center;
-  overflow: hidden;
-  pointer-events: none;
-  user-select: none;
-}
-
-.local-watermark {
-  color: rgba(100, 116, 139, 0.06);
-  transform: rotate(-35deg);
-  font-size: clamp(2rem, 5vw, 5rem);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  line-height: 1;
-  white-space: nowrap;
 }
 
 .app-bar {
