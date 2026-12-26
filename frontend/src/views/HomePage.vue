@@ -155,7 +155,7 @@ onBeforeUnmount(() => {
 }
 
 .skip-btn {
-  --p-button-icon-only-width: 3.25rem;
+  --p-button-icon-only-width: 5rem;
   --p-button-secondary-background: #ffffff;
   --p-button-secondary-hover-background: #f8fafc;
   --p-button-secondary-active-background: #e2e8f0;
@@ -165,14 +165,14 @@ onBeforeUnmount(() => {
   --p-button-secondary-color: #334155;
   --p-button-secondary-hover-color: #0f172a;
   --p-button-secondary-active-color: #0f172a;
-  width: 3.25rem;
-  height: 3.25rem;
+  width: 5rem;
+  height: 5rem;
   padding: 0;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
 }
 
 .skip-btn :deep(.p-button-icon) {
-  font-size: 1.15rem;
+  font-size: 1.6rem;
 }
 
 .play-btn {
