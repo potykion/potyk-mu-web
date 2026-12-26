@@ -4,7 +4,7 @@
 
 ## Цель продукта
 
-Веб-приложение для прослушивания локальной музыки: открыть в браузере на этом компьютере и играть треки с диска. Сейчас стоит каркас шаблона (логин + пример `items`); домен плеера ещё не реализован.
+Веб-приложение для прослушивания локальной музыки: открыть в браузере на этом компьютере и играть треки с диска.
 
 ## Платформа
 
@@ -39,10 +39,10 @@
 - Bootstrap первого пользователя при пустой таблице и `POTYK_MU_ENV=local`: `POTYK_MU_BOOTSTRAP_LOGIN` / `POTYK_MU_BOOTSTRAP_PASSWORD` (дефолт `admin` / `admin`)
 - Секрет JWT: `POTYK_MU_JWT_SECRET` (сменить вне локалки)
 
-#### Пример домена
+#### Плеер
 
-- Таблица `items`, API `/api/items` — учебный CRUD, скоуп по `user_id`
-- Замени на сущности плеера (треки, плейлисты, библиотека), когда появится первая настоящая модель; не тащи `items` в прод без нужды
+- `GET/PUT /api/settings` — каталог с музыкой
+- `GET /api/player/random`, `GET /api/player/tracks/{track_id}/audio`
 
 QA:
 
@@ -66,7 +66,7 @@ uv run uvicorn potyk_mu_api.main:app --reload --host 127.0.0.1 --port 8000
 - **Pinia**
 - **openapi-ts** (`@hey-api/openapi-ts`) — клиент из `openapi.json`
 - Auth: страница `/login`, Pinia `stores/auth`, router guard, Bearer из `localStorage` (`potyk_mu_auth_token`)
-- После логина: `/` → `/items`; пример списка на `/items`
+- После логина: `/` — плеер; `/settings` — папка с музыкой
 - Dev-proxy: `/api` → `http://127.0.0.1:8000`
 
 QA:
@@ -120,9 +120,8 @@ backend/src/potyk_mu_api/   # FastAPI app
   db.py                     # SQLAlchemy engine / session / run_migrations
   init_db.py                # CLI potyk-mu-init-db
   user_model.py             # ORM User
-  item_model.py             # пример ORM Item
   auth.py                   # JWT, login/me/logout, bootstrap
-  items.py                  # пример CRUD
+  library.py                # каталог музыки и случайный трек
 backend/alembic/
 backend/tests/
 frontend/src/views/

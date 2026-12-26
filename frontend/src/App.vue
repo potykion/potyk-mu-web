@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import Button from "primevue/button";
-import ConfirmDialog from "primevue/confirmdialog";
 import Menubar from "primevue/menubar";
 import type { MenuItem } from "primevue/menuitem";
-import Toast from "primevue/toast";
 import { computed } from "vue";
 import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
@@ -31,11 +29,6 @@ const navItems = computed<NavItem[]>(() => [
     route: { name: "home" },
   },
   {
-    label: "Записи",
-    icon: "pi pi-list",
-    route: { name: "items" },
-  },
-  {
     label: "Настройки",
     icon: "pi pi-cog",
     route: { name: "settings" },
@@ -56,8 +49,6 @@ async function onLogout(): Promise<void> {
 </script>
 
 <template>
-  <ConfirmDialog />
-  <Toast />
   <div v-if="isLocal" class="local-watermarks" aria-hidden="true">
     <span v-for="index in localWatermarkCount" :key="index" class="local-watermark">
       ЛОКАЛКА

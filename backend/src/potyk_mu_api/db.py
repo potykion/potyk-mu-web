@@ -99,7 +99,6 @@ def run_migrations() -> None:
     один раз stamp'аем 0001_create_users и дальше upgrade до head.
     """
     import potyk_mu_api.app_setting_model  # noqa: F401
-    import potyk_mu_api.item_model  # noqa: F401
     import potyk_mu_api.user_model  # noqa: F401
 
     url = settings.database_url

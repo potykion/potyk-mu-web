@@ -31,12 +31,9 @@ def test_migrations_create_all_tables_on_fresh_db(
     engine = get_engine()
     names = set(inspect(engine).get_table_names())
     assert "users" in names
-    assert "items" in names
+    assert "items" not in names
     assert "app_settings" in names
     assert "alembic_version" in names
     user_cols = {col["name"] for col in inspect(engine).get_columns("users")}
     assert "is_admin" in user_cols
-    item_cols = {col["name"] for col in inspect(engine).get_columns("items")}
-    assert "user_id" in item_cols
-    assert "title" in item_cols
-    assert _alembic_head() == "0003_create_app_settings"
+    assert _alembic_head() == "0004_drop_items"

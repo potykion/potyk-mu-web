@@ -36,7 +36,7 @@ def test_login_and_me(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "auth_required", True)
     _create_user()
     client = TestClient(app)
-    denied = client.get("/api/items")
+    denied = client.get("/api/settings")
     assert denied.status_code == 401
     bad = client.post("/api/auth/login", json={"login": "admin", "password": "wrong"})
     assert bad.status_code == 401

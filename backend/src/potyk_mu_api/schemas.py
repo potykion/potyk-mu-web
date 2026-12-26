@@ -18,28 +18,6 @@ class LoginResponse(BaseModel):
     user: AuthUser
 
 
-class Item(BaseModel):
-    id: int
-    title: str
-    notes: str | None = None
-    created_at: str
-
-
-class ItemCreate(BaseModel):
-    title: str = Field(min_length=1, max_length=255)
-    notes: str | None = Field(default=None, max_length=4000)
-
-
-class ItemUpdate(BaseModel):
-    title: str | None = Field(default=None, min_length=1, max_length=255)
-    notes: str | None = Field(default=None, max_length=4000)
-
-
-class ItemsResponse(BaseModel):
-    items: list[Item]
-    total: int
-
-
 class AppSettings(BaseModel):
     music_dir: str = Field(description="Абсолютный путь к каталогу с аудио")
 

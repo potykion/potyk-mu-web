@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import HomePage from "@/views/HomePage.vue";
-import ItemsPage from "@/views/ItemsPage.vue";
 import LoginPage from "@/views/LoginPage.vue";
 import SettingsPage from "@/views/SettingsPage.vue";
 
@@ -19,12 +18,6 @@ const router = createRouter({
       name: "home",
       component: HomePage,
       meta: { section: "home" },
-    },
-    {
-      path: "/items",
-      name: "items",
-      component: ItemsPage,
-      meta: { section: "items" },
     },
     {
       path: "/settings",

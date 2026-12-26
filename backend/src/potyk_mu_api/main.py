@@ -7,19 +7,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
-from potyk_mu_api.auth import CurrentUser, auth_router, bootstrap_admin_user, get_current_user
+from potyk_mu_api.auth import auth_router, bootstrap_admin_user, get_current_user
 from potyk_mu_api.config import settings
 from potyk_mu_api.db import get_db, run_migrations
-from potyk_mu_api.items import (
-    ItemCreateData,
-    ItemError,
-    ItemUpdateData,
-    create_item,
-    delete_item,
-    get_item,
-    list_items,
-    update_item,
-)
 from potyk_mu_api.library import (
     LibraryError,
     get_track_file,
@@ -30,10 +20,6 @@ from potyk_mu_api.library import (
 from potyk_mu_api.schemas import (
     AppSettings,
     AppSettingsUpdate,
-    Item,
-    ItemCreate,
-    ItemsResponse,
-    ItemUpdate,
     Track,
 )
 
@@ -64,77 +50,6 @@ api = APIRouter(dependencies=[Depends(get_current_user)])
 @app.get("/api/health", operation_id="health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
-
-
-@api.get("/api/items", response_model=ItemsResponse, operation_id="list_items")
-def get_items(
-    db: Annotated[Session, Depends(get_db)],
-    user: CurrentUser,
-) -> ItemsResponse:
-    items = list_items(db, user_id=user.id)
-    return ItemsResponse(items=items, total=len(items))
-
-
-@api.post("/api/items", response_model=Item, operation_id="create_item")
-def post_item(
-    payload: ItemCreate,
-    db: Annotated[Session, Depends(get_db)],
-    user: CurrentUser,
-) -> Item:
-    try:
-        return create_item(
-            session=db,
-            user_id=user.id,
-            data=ItemCreateData(title=payload.title, notes=payload.notes),
-        )
-    except ItemError as exc:
-        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
-
-
-@api.get("/api/items/{item_id}", response_model=Item, operation_id="get_item")
-def get_item_detail(
-    item_id: int,
-    db: Annotated[Session, Depends(get_db)],
-    user: CurrentUser,
-) -> Item:
-    try:
-        return get_item(db, item_id=item_id, user_id=user.id)
-    except ItemError as exc:
-        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
-
-
-@api.patch("/api/items/{item_id}", response_model=Item, operation_id="update_item")
-def patch_item(
-    item_id: int,
-    payload: ItemUpdate,
-    db: Annotated[Session, Depends(get_db)],
-    user: CurrentUser,
-) -> Item:
-    try:
-        return update_item(
-            session=db,
-            item_id=item_id,
-            user_id=user.id,
-            data=ItemUpdateData(
-                title=payload.title,
-                notes=payload.notes,
-                update_notes="notes" in payload.model_fields_set,
-            ),
-        )
-    except ItemError as exc:
-        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
-
-
-@api.delete("/api/items/{item_id}", status_code=204, operation_id="delete_item")
-def remove_item(
-    item_id: int,
-    db: Annotated[Session, Depends(get_db)],
-    user: CurrentUser,
-) -> None:
-    try:
-        delete_item(session=db, item_id=item_id, user_id=user.id)
-    except ItemError as exc:
-        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
 
 @api.get("/api/settings", response_model=AppSettings, operation_id="get_settings")

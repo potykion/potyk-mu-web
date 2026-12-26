@@ -5,7 +5,6 @@ from sqlalchemy import engine_from_config, pool
 
 # Import models so metadata is complete for autogenerate.
 import potyk_mu_api.app_setting_model  # noqa: F401
-import potyk_mu_api.item_model  # noqa: F401
 import potyk_mu_api.user_model  # noqa: F401
 from potyk_mu_api.config import settings
 from potyk_mu_api.db import Base
