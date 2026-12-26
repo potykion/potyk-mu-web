@@ -5,6 +5,30 @@ export type ClientOptions = {
 };
 
 /**
+ * AppSettings
+ */
+export type AppSettings = {
+    /**
+     * Music Dir
+     *
+     * Абсолютный путь к каталогу с аудио
+     */
+    music_dir: string;
+};
+
+/**
+ * AppSettingsUpdate
+ */
+export type AppSettingsUpdate = {
+    /**
+     * Music Dir
+     *
+     * Абсолютный путь к каталогу
+     */
+    music_dir: string;
+};
+
+/**
  * AuthUser
  */
 export type AuthUser = {
@@ -129,6 +153,32 @@ export type LoginResponse = {
      */
     token_type?: string;
     user: AuthUser;
+};
+
+/**
+ * Track
+ */
+export type Track = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Artist
+     */
+    artist?: string | null;
+    /**
+     * Filename
+     */
+    filename: string;
+    /**
+     * Media Type
+     */
+    media_type: string;
 };
 
 /**
@@ -366,3 +416,88 @@ export type UpdateItemResponses = {
 };
 
 export type UpdateItemResponse = UpdateItemResponses[keyof UpdateItemResponses];
+
+export type GetSettingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/settings';
+};
+
+export type GetSettingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AppSettings;
+};
+
+export type GetSettingsResponse = GetSettingsResponses[keyof GetSettingsResponses];
+
+export type UpdateSettingsData = {
+    body: AppSettingsUpdate;
+    path?: never;
+    query?: never;
+    url: '/api/settings';
+};
+
+export type UpdateSettingsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateSettingsError = UpdateSettingsErrors[keyof UpdateSettingsErrors];
+
+export type UpdateSettingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AppSettings;
+};
+
+export type UpdateSettingsResponse = UpdateSettingsResponses[keyof UpdateSettingsResponses];
+
+export type RandomTrackData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/player/random';
+};
+
+export type RandomTrackResponses = {
+    /**
+     * Successful Response
+     */
+    200: Track;
+};
+
+export type RandomTrackResponse = RandomTrackResponses[keyof RandomTrackResponses];
+
+export type StreamTrackData = {
+    body?: never;
+    path: {
+        /**
+         * Track Id
+         */
+        track_id: string;
+    };
+    query?: never;
+    url: '/api/player/tracks/{track_id}/audio';
+};
+
+export type StreamTrackErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StreamTrackError = StreamTrackErrors[keyof StreamTrackErrors];
+
+export type StreamTrackResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};

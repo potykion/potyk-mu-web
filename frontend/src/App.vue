@@ -35,6 +35,11 @@ const navItems = computed<NavItem[]>(() => [
     icon: "pi pi-list",
     route: { name: "items" },
   },
+  {
+    label: "Настройки",
+    icon: "pi pi-cog",
+    route: { name: "settings" },
+  },
 ]);
 
 const items = computed<NavItem[]>(() =>

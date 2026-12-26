@@ -1,43 +1,107 @@
 <script setup lang="ts">
+import { storeToRefs } from "pinia";
 import Button from "primevue/button";
 import Message from "primevue/message";
-import { onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
-import { health } from "@/api";
+import { usePlayerStore } from "@/stores/player";
 
-const status = ref<string | null>(null);
-const error = ref<string | null>(null);
+const player = usePlayerStore();
+const { track, audioUrl, loading, error } = storeToRefs(player);
 
-onMounted(async () => {
-  try {
-    const { data, error: requestError } = await health();
-    if (requestError || !data) {
-      error.value = "API не ответил";
-      return;
-    }
-    status.value = data.status ?? "ok";
-  } catch (err) {
-    error.value = err instanceof Error ? err.message : "API не ответил";
+const audioRef = ref<HTMLAudioElement | null>(null);
+const playing = ref(false);
+
+const playLabel = computed(() => (playing.value ? "Пауза" : "Играть"));
+const playIcon = computed(() => (playing.value ? "pi pi-pause" : "pi pi-play"));
+const artistLabel = computed(() => track.value?.artist?.trim() || "Неизвестный исполнитель");
+
+watch(audioUrl, async (url) => {
+  if (!url) {
+    playing.value = false;
+    return;
   }
+  await nextTick();
+  const audio = audioRef.value;
+  if (!audio) {
+    return;
+  }
+  try {
+    await audio.play();
+  } catch {
+    playing.value = false;
+  }
+});
+
+async function onToggle(): Promise<void> {
+  const audio = audioRef.value;
+  if (playing.value && audio) {
+    audio.pause();
+    return;
+  }
+  if (audioUrl.value && audio && !audio.ended) {
+    try {
+      await audio.play();
+    } catch {
+      playing.value = false;
+    }
+    return;
+  }
+  await player.loadRandomTrack();
+}
+
+function onPlay(): void {
+  playing.value = true;
+}
+
+function onPause(): void {
+  playing.value = false;
+}
+
+onBeforeUnmount(() => {
+  audioRef.value?.pause();
+  player.reset();
 });
 </script>
 
 <template>
   <main class="page">
     <h1>Potyk Mu</h1>
-    <p class="lead">
-      Локальный плеер: слушать музыку с компьютера. Страница «Записи» пока пример CRUD — его заменим сущностями библиотеки.
-    </p>
+    <p class="lead">Случайный трек из локальной библиотеки.</p>
 
     <Message v-if="error" severity="error" :closable="false">{{ error }}</Message>
-    <Message v-else-if="status" severity="success" :closable="false">
-      API health: {{ status }}
-    </Message>
-    <Message v-else severity="secondary" :closable="false">Проверяю API…</Message>
+
+    <section class="player">
+      <Button
+        :label="playLabel"
+        :icon="playIcon"
+        :loading="loading"
+        rounded
+        class="play-btn"
+        @click="onToggle"
+      />
+
+      <div v-if="track" class="meta">
+        <div class="title">{{ track.title }}</div>
+        <div class="artist">{{ artistLabel }}</div>
+      </div>
+      <p v-else class="muted">Нажми «Играть», чтобы запустить случайный трек.</p>
+
+      <audio
+        v-if="audioUrl"
+        ref="audioRef"
+        class="audio"
+        :src="audioUrl"
+        controls
+        @play="onPlay"
+        @pause="onPause"
+        @ended="onPause"
+      />
+    </section>
 
     <div class="actions">
-      <RouterLink :to="{ name: 'items' }">
-        <Button label="Открыть записи" icon="pi pi-list" />
+      <RouterLink :to="{ name: 'settings' }">
+        <Button label="Настройки" icon="pi pi-cog" severity="secondary" text />
       </RouterLink>
     </div>
   </main>
@@ -61,6 +125,44 @@ h1 {
 .lead {
   margin: 0;
   color: #475569;
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid #e2e8f0;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.play-btn {
+  min-width: 8.5rem;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.title {
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+
+.artist {
+  color: #475569;
+}
+
+.muted {
+  margin: 0;
+  color: #64748b;
+}
+
+.audio {
+  width: 100%;
 }
 
 .actions {

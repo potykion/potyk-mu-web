@@ -98,6 +98,7 @@ def run_migrations() -> None:
     Если БД уже создали через старый create_all (есть users, нет alembic_version) —
     один раз stamp'аем 0001_create_users и дальше upgrade до head.
     """
+    import potyk_mu_api.app_setting_model  # noqa: F401
     import potyk_mu_api.item_model  # noqa: F401
     import potyk_mu_api.user_model  # noqa: F401
 

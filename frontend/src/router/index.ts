@@ -3,6 +3,7 @@ import { useAuthStore } from "@/stores/auth";
 import HomePage from "@/views/HomePage.vue";
 import ItemsPage from "@/views/ItemsPage.vue";
 import LoginPage from "@/views/LoginPage.vue";
+import SettingsPage from "@/views/SettingsPage.vue";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -24,6 +25,12 @@ const router = createRouter({
       name: "items",
       component: ItemsPage,
       meta: { section: "items" },
+    },
+    {
+      path: "/settings",
+      name: "settings",
+      component: SettingsPage,
+      meta: { section: "settings" },
     },
   ],
 });

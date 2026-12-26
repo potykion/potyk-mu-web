@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     bootstrap_password: str = "admin"  # noqa: S105
     # В тестах выключается через monkeypatch / POTYK_MU_AUTH_REQUIRED=false.
     auth_required: bool = True
+    # Дефолтный каталог аудио, пока путь не сохранён в настройках.
+    default_music_dir: Path = Path(r"E:\Users\GANSOR\Music")
 
     @model_validator(mode="after")
     def _derive_db_paths(self) -> Self:

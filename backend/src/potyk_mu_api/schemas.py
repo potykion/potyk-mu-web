@@ -38,3 +38,19 @@ class ItemUpdate(BaseModel):
 class ItemsResponse(BaseModel):
     items: list[Item]
     total: int
+
+
+class AppSettings(BaseModel):
+    music_dir: str = Field(description="Абсолютный путь к каталогу с аудио")
+
+
+class AppSettingsUpdate(BaseModel):
+    music_dir: str = Field(min_length=1, max_length=1024, description="Абсолютный путь к каталогу")
+
+
+class Track(BaseModel):
+    id: str
+    title: str
+    artist: str | None = None
+    filename: str
+    media_type: str

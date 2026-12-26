@@ -307,10 +307,169 @@
           }
         }
       }
+    },
+    "/api/settings": {
+      "get": {
+        "summary": "Get App Settings",
+        "operationId": "get_settings",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppSettings"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Put App Settings",
+        "operationId": "update_settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppSettings"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/player/random": {
+      "get": {
+        "summary": "Get Random Track",
+        "operationId": "random_track",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Track"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/player/tracks/{track_id}/audio": {
+      "get": {
+        "summary": "Stream Track",
+        "operationId": "stream_track",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "track_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Track Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AppSettings": {
+        "properties": {
+          "music_dir": {
+            "type": "string",
+            "title": "Music Dir",
+            "description": "Абсолютный путь к каталогу с аудио"
+          }
+        },
+        "type": "object",
+        "required": [
+          "music_dir"
+        ],
+        "title": "AppSettings"
+      },
+      "AppSettingsUpdate": {
+        "properties": {
+          "music_dir": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Music Dir",
+            "description": "Абсолютный путь к каталогу"
+          }
+        },
+        "type": "object",
+        "required": [
+          "music_dir"
+        ],
+        "title": "AppSettingsUpdate"
+      },
       "AuthUser": {
         "properties": {
           "id": {
@@ -504,6 +663,45 @@
           "user"
         ],
         "title": "LoginResponse"
+      },
+      "Track": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "artist": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artist"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "media_type": {
+            "type": "string",
+            "title": "Media Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "filename",
+          "media_type"
+        ],
+        "title": "Track"
       },
       "ValidationError": {
         "properties": {

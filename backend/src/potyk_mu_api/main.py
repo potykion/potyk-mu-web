@@ -4,6 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from potyk_mu_api.auth import CurrentUser, auth_router, bootstrap_admin_user, get_current_user
@@ -19,7 +20,22 @@ from potyk_mu_api.items import (
     list_items,
     update_item,
 )
-from potyk_mu_api.schemas import Item, ItemCreate, ItemsResponse, ItemUpdate
+from potyk_mu_api.library import (
+    LibraryError,
+    get_track_file,
+    pick_random_track,
+    read_settings,
+    save_settings,
+)
+from potyk_mu_api.schemas import (
+    AppSettings,
+    AppSettingsUpdate,
+    Item,
+    ItemCreate,
+    ItemsResponse,
+    ItemUpdate,
+    Track,
+)
 
 
 @asynccontextmanager
@@ -119,6 +135,47 @@ def remove_item(
         delete_item(session=db, item_id=item_id, user_id=user.id)
     except ItemError as exc:
         raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+
+@api.get("/api/settings", response_model=AppSettings, operation_id="get_settings")
+def get_app_settings(db: Annotated[Session, Depends(get_db)]) -> AppSettings:
+    return read_settings(db)
+
+
+@api.put("/api/settings", response_model=AppSettings, operation_id="update_settings")
+def put_app_settings(
+    payload: AppSettingsUpdate,
+    db: Annotated[Session, Depends(get_db)],
+) -> AppSettings:
+    try:
+        return save_settings(db, music_dir=payload.music_dir)
+    except LibraryError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+
+@api.get("/api/player/random", response_model=Track, operation_id="random_track")
+def get_random_track(db: Annotated[Session, Depends(get_db)]) -> Track:
+    try:
+        return pick_random_track(db)
+    except LibraryError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+
+@api.get("/api/player/tracks/{track_id}/audio", operation_id="stream_track")
+def stream_track(
+    track_id: str,
+    db: Annotated[Session, Depends(get_db)],
+) -> FileResponse:
+    try:
+        track, path = get_track_file(db, track_id=track_id)
+    except LibraryError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+    return FileResponse(
+        path,
+        media_type=track.media_type,
+        filename=path.name,
+        content_disposition_type="inline",
+    )
 
 
 app.include_router(api)

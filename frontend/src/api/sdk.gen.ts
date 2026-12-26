@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AuthMeData, AuthMeResponses, CreateItemData, CreateItemErrors, CreateItemResponses, DeleteItemData, DeleteItemErrors, DeleteItemResponses, GetItemData, GetItemErrors, GetItemResponses, HealthData, HealthResponses, ListItemsData, ListItemsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, UpdateItemData, UpdateItemErrors, UpdateItemResponses } from './types.gen';
+import type { AuthMeData, AuthMeResponses, CreateItemData, CreateItemErrors, CreateItemResponses, DeleteItemData, DeleteItemErrors, DeleteItemResponses, GetItemData, GetItemErrors, GetItemResponses, GetSettingsData, GetSettingsResponses, HealthData, HealthResponses, ListItemsData, ListItemsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, RandomTrackData, RandomTrackResponses, StreamTrackData, StreamTrackErrors, StreamTrackResponses, UpdateItemData, UpdateItemErrors, UpdateItemResponses, UpdateSettingsData, UpdateSettingsErrors, UpdateSettingsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -104,4 +104,44 @@ export const updateItem = <ThrowOnError extends boolean = false>(options: Option
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Get App Settings
+ */
+export const getSettings = <ThrowOnError extends boolean = false>(options?: Options<GetSettingsData, ThrowOnError>): RequestResult<GetSettingsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetSettingsResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/settings',
+    ...options
+});
+
+/**
+ * Put App Settings
+ */
+export const updateSettings = <ThrowOnError extends boolean = false>(options: Options<UpdateSettingsData, ThrowOnError>): RequestResult<UpdateSettingsResponses, UpdateSettingsErrors, ThrowOnError> => (options.client ?? client).put<UpdateSettingsResponses, UpdateSettingsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/settings',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get Random Track
+ */
+export const randomTrack = <ThrowOnError extends boolean = false>(options?: Options<RandomTrackData, ThrowOnError>): RequestResult<RandomTrackResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RandomTrackResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/player/random',
+    ...options
+});
+
+/**
+ * Stream Track
+ */
+export const streamTrack = <ThrowOnError extends boolean = false>(options: Options<StreamTrackData, ThrowOnError>): RequestResult<StreamTrackResponses, StreamTrackErrors, ThrowOnError> => (options.client ?? client).get<StreamTrackResponses, StreamTrackErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/player/tracks/{track_id}/audio',
+    ...options
 });
