@@ -3,7 +3,7 @@ setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
 
 echo ========================================
-echo  potyk-templ-fastapi-vue: project dependencies
+echo  potyk-mu-web: project dependencies
 echo ========================================
 echo.
 

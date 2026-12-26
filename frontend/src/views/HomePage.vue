@@ -24,9 +24,9 @@ onMounted(async () => {
 
 <template>
   <main class="page">
-    <h1>Potyk Template</h1>
+    <h1>Potyk Mu</h1>
     <p class="lead">
-      Каркас FastAPI + Vue 3. Страница «Записи» — пример CRUD, его можно заменить своей сущностью.
+      Локальный плеер: слушать музыку с компьютера. Страница «Записи» пока пример CRUD — его заменим сущностями библиотеки.
     </p>
 
     <Message v-if="error" severity="error" :closable="false">{{ error }}</Message>

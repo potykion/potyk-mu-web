@@ -36,11 +36,11 @@ describe("useAuthStore", () => {
     expect(ok).toBe(true);
     expect(store.token).toBe("tok");
     expect(store.user?.login).toBe("admin");
-    expect(localStorage.getItem("template_auth_token")).toBe("tok");
+    expect(localStorage.getItem("potyk_mu_auth_token")).toBe("tok");
   });
 
   it("clears session on logout", async () => {
-    localStorage.setItem("template_auth_token", "tok");
+    localStorage.setItem("potyk_mu_auth_token", "tok");
     vi.mocked(logoutApi).mockResolvedValue({
       data: undefined,
       error: undefined,
@@ -52,7 +52,7 @@ describe("useAuthStore", () => {
     store.setToken("tok");
     await store.logout();
     expect(store.token).toBeNull();
-    expect(localStorage.getItem("template_auth_token")).toBeNull();
+    expect(localStorage.getItem("potyk_mu_auth_token")).toBeNull();
   });
 
   it("fetchMe clears token on 401", async () => {

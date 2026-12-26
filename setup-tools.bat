@@ -3,7 +3,7 @@ setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
 
 echo ========================================
-echo  potyk-templ-fastapi-vue: system tools
+echo  potyk-mu-web: system tools
 echo ========================================
 echo.
 
@@ -134,7 +134,7 @@ winget install --id "%PKG%" -e --accept-source-agreements --accept-package-agree
 exit /b %ERRORLEVEL%
 
 :download_install_node
-set "TMP_NODE=%TEMP%\potyk-templ-node-v22.msi"
+set "TMP_NODE=%TEMP%\potyk-mu-node-v22.msi"
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$r = Invoke-RestMethod 'https://nodejs.org/dist/index.json';" ^
   "$v = ($r | Where-Object { $_.lts -and $_.version -match '^v22\.' } | Select-Object -First 1).version;" ^

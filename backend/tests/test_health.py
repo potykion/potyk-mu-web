@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from template_api.main import app
+from potyk_mu_api.main import app
 
 
 def test_health() -> None:

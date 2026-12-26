@@ -1,26 +1,10 @@
-# potyk-templ-fastapi-vue
+# potyk-mu-web
 
-Клонируемый шаблон веб-приложения на стеке `62tattoo-web`: FastAPI + Vue 3 + PrimeVue, SQLite, JWT, OpenAPI-клиент, Windows-сетап и QA.
+Локальный веб-плеер: слушать музыку с компьютера.
 
-После клона можно сразу попросить агента: **«засетапь новый проект `<имя>`»**.
+Сейчас в репозитории каркас FastAPI + Vue 3 + PrimeVue (логин, JWT, пример CRUD). Сам плеер ещё предстоит собрать поверх этого каркаса.
 
-## Как сделать новый проект
-
-1. Скопируй или клонируй эту папку в новый каталог.
-2. Открой её в Cursor и напиши агенту имя и цель продукта.
-3. Агент сам переименует шаблон (`scripts/init-project.ps1`), поставит зависимости и перепишет `AGENTS.md` под продукт.
-
-Вручную:
-
-```powershell
-powershell -File scripts/init-project.ps1 -Name my-app-web -Title "My App"
-powershell -File scripts/setup.ps1
-.\start.bat
-```
-
-Локальный вход: **`admin` / `admin`**.
-
-## Быстрый старт шаблона (Windows)
+## Быстрый старт (Windows)
 
 ```powershell
 .\setup-tools.bat
@@ -32,13 +16,14 @@ powershell -File scripts/setup.ps1
 
 - UI: http://127.0.0.1:5173/
 - API docs: http://127.0.0.1:8000/docs
+- Локальный вход: **`admin` / `admin`**
 
 Вручную:
 
 ```powershell
 # терминал 1
 cd backend
-uv run uvicorn template_api.main:app --reload --host 127.0.0.1 --port 8000
+uv run uvicorn potyk_mu_api.main:app --reload --host 127.0.0.1 --port 8000
 
 # терминал 2
 cd frontend
@@ -72,25 +57,22 @@ cd frontend
 npm run openapi:sync
 ```
 
-## Что уже есть в шаблоне
+## Что уже есть
 
-- Логин/пароль, JWT, bootstrap `admin`/`admin` только при `TEMPLATE_ENV=local`
-- Пример CRUD `/api/items` + страница «Записи» — образец, который потом заменяют доменной моделью
+- Логин/пароль, JWT, bootstrap `admin`/`admin` только при `POTYK_MU_ENV=local`
+- Пример CRUD `/api/items` + страница «Записи» — временный каркас до сущностей плеера
 - Миграции Alembic, тесты, generated API client
 - Скрипты `setup-tools.bat` / `setup-deps.bat` / `start.bat`
-
-Пример `items` можно удалить, когда появится своя сущность. Паттерн тот же: ORM → schemas → service → route → Pinia store → Vue page.
 
 ## Структура
 
 ```
-backend/src/template_api/   # FastAPI app
+backend/src/potyk_mu_api/   # FastAPI app
 backend/alembic/            # миграции
 backend/tests/
 frontend/src/views/         # страницы
 frontend/src/stores/        # Pinia
 frontend/src/api/           # generated openapi-ts (не править руками)
-scripts/init-project.ps1    # переименование шаблона под новый проект
 scripts/setup.ps1           # зависимости без pause (для агента)
 setup-tools.bat
 setup-deps.bat

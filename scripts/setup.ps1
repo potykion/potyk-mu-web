@@ -32,7 +32,7 @@ try {
     Copy-Item $envExample $envFile
     Write-Host "Created backend/.env from .env.example"
   }
-  $initName = "template-init-db"
+  $initName = "potyk-mu-init-db"
   $pyproject = Get-Content ".\pyproject.toml" -Raw
   if ($pyproject -match '(?m)^([A-Za-z0-9_-]+-init-db)\s*=') {
     $initName = $Matches[1]

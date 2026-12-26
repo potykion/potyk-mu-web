@@ -62,7 +62,7 @@ async function onLogout(): Promise<void> {
     <div v-if="showShell" class="app-top">
       <Menubar :model="items" class="app-bar">
         <template #start>
-          <RouterLink :to="{ name: 'home' }" class="brand">potyk-templ</RouterLink>
+          <RouterLink :to="{ name: 'home' }" class="brand">potyk-mu</RouterLink>
         </template>
         <template #item="{ item, props }">
           <RouterLink v-if="item.route" v-slot="{ href, navigate }" :to="item.route" custom>

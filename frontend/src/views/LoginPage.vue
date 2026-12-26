@@ -26,7 +26,7 @@ async function onPasswordSubmit(): Promise<void> {
 <template>
   <div class="login-page">
     <form class="login-card" @submit.prevent="onPasswordSubmit">
-      <div class="login-brand">potyk-templ</div>
+      <div class="login-brand">potyk-mu</div>
       <p class="login-subtitle">Локальный вход</p>
 
       <label class="field">

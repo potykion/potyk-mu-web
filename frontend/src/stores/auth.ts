@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 import type { AuthUser } from "@/api";
 import { authMe, login as loginApi, logout as logoutApi } from "@/api";
 
-const TOKEN_KEY = "template_auth_token";
+const TOKEN_KEY = "potyk_mu_auth_token";
 
 function readStoredToken(): string | null {
   try {

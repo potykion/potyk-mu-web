@@ -9,10 +9,10 @@ from jwt.exceptions import InvalidTokenError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from template_api.config import settings
-from template_api.db import get_db
-from template_api.schemas import AuthUser, LoginRequest, LoginResponse
-from template_api.user_model import User
+from potyk_mu_api.config import settings
+from potyk_mu_api.db import get_db
+from potyk_mu_api.schemas import AuthUser, LoginRequest, LoginResponse
+from potyk_mu_api.user_model import User
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -104,17 +104,17 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 def bootstrap_admin_user() -> None:
-    """Создаёт первого пользователя из TEMPLATE_BOOTSTRAP_* если таблица пуста.
+    """Создаёт первого пользователя из POTYK_MU_BOOTSTRAP_* если таблица пуста.
 
-    Только при TEMPLATE_ENV=local. На prod (дефолт) admin не создаётся —
-    даже если TEMPLATE_BOOTSTRAP_* заданы.
+    Только при POTYK_MU_ENV=local. На prod (дефолт) admin не создаётся —
+    даже если POTYK_MU_BOOTSTRAP_* заданы.
     """
     if settings.env != "local":
         return
     if not settings.bootstrap_login or not settings.bootstrap_password:
         return
 
-    from template_api.db import get_session_factory
+    from potyk_mu_api.db import get_session_factory
 
     session = get_session_factory()()
     try:

@@ -1,7 +1,7 @@
 [project]
-name = "template-api"
+name = "potyk-mu-api"
 version = "0.1.0"
-description = "API for Potyk Template"
+description = "API for Potyk Mu"
 readme = "README.md"
 authors = [
     { name = "potykion", email = "potykion@gmail.com" }
@@ -20,8 +20,8 @@ dependencies = [
 ]
 
 [project.scripts]
-template-api = "template_api.main:run"
-template-init-db = "template_api.init_db:main"
+potyk-mu-api = "potyk_mu_api.main:run"
+potyk-mu-init-db = "potyk_mu_api.init_db:main"
 
 [dependency-groups]
 dev = [
@@ -55,7 +55,7 @@ quote-style = "double"
 [tool.mypy]
 python_version = "3.14"
 strict = true
-packages = ["template_api"]
+packages = ["potyk_mu_api"]
 mypy_path = "src"
 
 [tool.pytest.ini_options]

@@ -10,9 +10,9 @@ import router from "./router";
 import "primeicons/primeicons.css";
 import "./style.css";
 
-const TOKEN_KEY = "template_auth_token";
+const TOKEN_KEY = "potyk_mu_auth_token";
 
-document.title = import.meta.env.DEV ? "[локалка] Potyk Template" : "Potyk Template";
+document.title = import.meta.env.DEV ? "[локалка] Potyk Mu" : "Potyk Mu";
 
 client.setConfig({
   baseUrl: "",

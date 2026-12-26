@@ -4,10 +4,10 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 # Import models so metadata is complete for autogenerate.
-import template_api.item_model  # noqa: F401
-import template_api.user_model  # noqa: F401
-from template_api.config import settings
-from template_api.db import Base
+import potyk_mu_api.item_model  # noqa: F401
+import potyk_mu_api.user_model  # noqa: F401
+from potyk_mu_api.config import settings
+from potyk_mu_api.db import Base
 
 config = context.config
 
@@ -20,7 +20,7 @@ target_metadata = Base.metadata
 def _database_url() -> str:
     url = settings.database_url
     if not url:
-        raise RuntimeError("TEMPLATE_DATABASE_URL / database path is not configured")
+        raise RuntimeError("POTYK_MU_DATABASE_URL / database path is not configured")
     return url
 
 

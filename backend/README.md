@@ -1,3 +1,3 @@
-# Template API
+# Potyk Mu API
 
-FastAPI-приложение шаблона. Запуск и QA — в корневом `README.md` / `AGENTS.md`.
+FastAPI-приложение Potyk Mu. Запуск и QA — в корневом `README.md` / `AGENTS.md`.

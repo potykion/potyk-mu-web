@@ -5,15 +5,15 @@ from pathlib import Path
 
 import pytest
 
-from template_api.config import settings
-from template_api.db import get_session_factory, reset_engine, run_migrations
-from template_api.user_model import User
+from potyk_mu_api.config import settings
+from potyk_mu_api.db import get_session_factory, reset_engine, run_migrations
+from potyk_mu_api.user_model import User
 
 
 @pytest.fixture(scope="session")
 def _migrated_db_template(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
     """Один раз alembic upgrade head (+ seed user) → файл для копирования в каждый тест."""
-    template = tmp_path_factory.mktemp("db_template") / "template.db"
+    template = tmp_path_factory.mktemp("db_template") / "potyk-mu.db"
     url = f"sqlite:///{template.as_posix()}"
     reset_engine(url)
     run_migrations()

@@ -3,8 +3,8 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from template_api.item_model import Item as ItemRow
-from template_api.schemas import Item
+from potyk_mu_api.item_model import Item as ItemRow
+from potyk_mu_api.schemas import Item
 
 
 class ItemError(Exception):

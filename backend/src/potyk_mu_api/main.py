@@ -6,10 +6,10 @@ from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
-from template_api.auth import CurrentUser, auth_router, bootstrap_admin_user, get_current_user
-from template_api.config import settings
-from template_api.db import get_db, run_migrations
-from template_api.items import (
+from potyk_mu_api.auth import CurrentUser, auth_router, bootstrap_admin_user, get_current_user
+from potyk_mu_api.config import settings
+from potyk_mu_api.db import get_db, run_migrations
+from potyk_mu_api.items import (
     ItemCreateData,
     ItemError,
     ItemUpdateData,
@@ -19,7 +19,7 @@ from template_api.items import (
     list_items,
     update_item,
 )
-from template_api.schemas import Item, ItemCreate, ItemsResponse, ItemUpdate
+from potyk_mu_api.schemas import Item, ItemCreate, ItemsResponse, ItemUpdate
 
 
 @asynccontextmanager
@@ -29,7 +29,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="Template API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Potyk Mu API", version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -127,7 +127,7 @@ app.include_router(api)
 def run() -> None:
     import uvicorn
 
-    uvicorn.run("template_api.main:app", host="127.0.0.1", port=8000, reload=True)
+    uvicorn.run("potyk_mu_api.main:app", host="127.0.0.1", port=8000, reload=True)
 
 
 if __name__ == "__main__":

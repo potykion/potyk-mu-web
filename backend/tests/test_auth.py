@@ -2,12 +2,12 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
-from template_api.auth import bootstrap_admin_user, hash_password
-from template_api.config import settings
-from template_api.db import get_session_factory
-from template_api.init_db import main as init_db_main
-from template_api.main import app
-from template_api.user_model import User
+from potyk_mu_api.auth import bootstrap_admin_user, hash_password
+from potyk_mu_api.config import settings
+from potyk_mu_api.db import get_session_factory
+from potyk_mu_api.init_db import main as init_db_main
+from potyk_mu_api.main import app
+from potyk_mu_api.user_model import User
 
 
 def _create_user(

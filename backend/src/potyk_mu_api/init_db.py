@@ -1,16 +1,16 @@
 """Инициализация локальной БД: миграции до head + bootstrap-пользователь.
 
-При `TEMPLATE_ENV=local` на пустой базе создаётся пользователь из
-`TEMPLATE_BOOTSTRAP_LOGIN` / `TEMPLATE_BOOTSTRAP_PASSWORD` (дефолт `admin` / `admin`).
+При `POTYK_MU_ENV=local` на пустой базе создаётся пользователь из
+`POTYK_MU_BOOTSTRAP_LOGIN` / `POTYK_MU_BOOTSTRAP_PASSWORD` (дефолт `admin` / `admin`).
 На `prod` (дефолт env) bootstrap пропускается.
 Повторный запуск безопасен: миграции идемпотентны, существующий users не трогается.
 
-Запуск: `uv run template-init-db` (setup-deps.bat вызывает сам).
+Запуск: `uv run potyk-mu-init-db` (setup-deps.bat вызывает сам).
 """
 
-from template_api.auth import bootstrap_admin_user
-from template_api.config import settings
-from template_api.db import run_migrations
+from potyk_mu_api.auth import bootstrap_admin_user
+from potyk_mu_api.config import settings
+from potyk_mu_api.db import run_migrations
 
 
 def main() -> None:

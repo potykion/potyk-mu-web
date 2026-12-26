@@ -1,4 +1,4 @@
-"""Template API package."""
+"""Potyk Mu API package."""
 
 __all__ = ["__version__"]
 

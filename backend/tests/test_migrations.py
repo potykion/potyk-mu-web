@@ -5,8 +5,8 @@ from alembic.config import Config
 from alembic.script import ScriptDirectory
 from sqlalchemy import inspect
 
-from template_api.config import settings
-from template_api.db import get_engine, reset_engine, run_migrations
+from potyk_mu_api.config import settings
+from potyk_mu_api.db import get_engine, reset_engine, run_migrations
 
 _BACKEND_DIR = Path(__file__).resolve().parents[1]
 _ALEMBIC_INI = _BACKEND_DIR / "alembic.ini"

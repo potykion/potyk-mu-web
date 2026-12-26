@@ -1,38 +1,10 @@
-# potyk-templ-fastapi-vue
+# potyk-mu-web
 
-Клонируемый шаблон веб-приложения: FastAPI + Vue 3 + PrimeVue. Это **не продукт**, а стартовый репозиторий.
-
-## Если просят засетапить новый проект
-
-Считай это главной задачей, пока `.template.json` → `"initialized": false`.
-
-1. Возьми имя проекта и коротко цель. Если имени нет — спроси. Имя: latin slug, например `my-app-web`.
-2. Запусти из корня:
-
-```powershell
-powershell -File scripts/init-project.ps1 -Name <slug> -Title "<человекочитаемое имя>"
-```
-
-3. Поставь зависимости и БД (без `pause`):
-
-```powershell
-powershell -File scripts/setup.ps1
-```
-
-Если нет `uv`/`node` — сначала `setup-tools.bat`, затем новый терминал.
-4. Перепиши этот `AGENTS.md` под продукт:
-   - убери секцию «шаблон / засетапить»;
-   - опиши цель продукта;
-   - оставь стек, платформу, QA и команды, но уже с новыми именами пакета / env / uvicorn;
-   - удали или замени пример `items`, когда появится первая настоящая сущность.
-5. Обнови `README.md` под новый проект (убери инструкцию «как клонировать шаблон»).
-6. Проверь QA и что UI открывается. Локальный логин после setup: `admin` / `admin`.
-
-Не коммить, пока пользователь явно не попросит.
+Локальный веб-плеер: слушать музыку с компьютера.
 
 ## Цель продукта
 
-Пока шаблон. После init сюда пишется цель конкретного приложения.
+Веб-приложение для прослушивания локальной музыки: открыть в браузере на этом компьютере и играть треки с диска. Сейчас стоит каркас шаблона (логин + пример `items`); домен плеера ещё не реализован.
 
 ## Платформа
 
@@ -51,9 +23,9 @@ powershell -File scripts/setup.ps1
 - **uv** — пакетный менеджер и runner
 - **FastAPI** + Uvicorn
 - **SQLAlchemy 2** + **SQLite** + **Alembic**
-  - По умолчанию: `{TEMPLATE_DATA_DIR}/template.db` (дефолт `TEMPLATE_DATA_DIR` — `backend/data`)
-  - Переопределение: `TEMPLATE_DATABASE_PATH` или полный `TEMPLATE_DATABASE_URL`
-  - При старте: `alembic upgrade head` + bootstrap admin только при `TEMPLATE_ENV=local`, если `users` пуста
+  - По умолчанию: `{POTYK_MU_DATA_DIR}/potyk-mu.db` (дефолт `POTYK_MU_DATA_DIR` — `backend/data`)
+  - Переопределение: `POTYK_MU_DATABASE_PATH` или полный `POTYK_MU_DATABASE_URL`
+  - При старте: `alembic upgrade head` + bootstrap admin только при `POTYK_MU_ENV=local`, если `users` пуста
   - Миграции: `backend/alembic/versions/`; новая: `uv run alembic revision --autogenerate -m "..."`, затем правка и `uv run alembic upgrade head`
   - Legacy: если таблица уже есть от старого `create_all`, а `alembic_version` нет — при старте один раз `stamp` `0001_create_users`
 - **JWT** (`PyJWT`) + **bcrypt** — логин/пароль; Bearer-токен на всех `/api/*` кроме `/api/health` и `/api/auth/login`
@@ -63,14 +35,14 @@ powershell -File scripts/setup.ps1
 
 - Таблица `users`: `login`, `password_hash`, `is_active`, `is_admin`, `created_at`
 - `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`
-- `TEMPLATE_ENV`: `local` | `prod` (дефолт **`prod`**). Bootstrap admin только при `local`
-- Bootstrap первого пользователя при пустой таблице и `TEMPLATE_ENV=local`: `TEMPLATE_BOOTSTRAP_LOGIN` / `TEMPLATE_BOOTSTRAP_PASSWORD` (дефолт `admin` / `admin`)
-- Секрет JWT: `TEMPLATE_JWT_SECRET` (сменить вне локалки)
+- `POTYK_MU_ENV`: `local` | `prod` (дефолт **`prod`**). Bootstrap admin только при `local`
+- Bootstrap первого пользователя при пустой таблице и `POTYK_MU_ENV=local`: `POTYK_MU_BOOTSTRAP_LOGIN` / `POTYK_MU_BOOTSTRAP_PASSWORD` (дефолт `admin` / `admin`)
+- Секрет JWT: `POTYK_MU_JWT_SECRET` (сменить вне локалки)
 
 #### Пример домена
 
 - Таблица `items`, API `/api/items` — учебный CRUD, скоуп по `user_id`
-- При старте нового проекта замени на сущности продукта; не тащи `items` в прод без нужды
+- Замени на сущности плеера (треки, плейлисты, библиотека), когда появится первая настоящая модель; не тащи `items` в прод без нужды
 
 QA:
 
@@ -84,7 +56,7 @@ QA:
 
 ```bash
 cd backend
-uv run uvicorn template_api.main:app --reload --host 127.0.0.1 --port 8000
+uv run uvicorn potyk_mu_api.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 ### Frontend (`frontend/`)
@@ -93,7 +65,7 @@ uv run uvicorn template_api.main:app --reload --host 127.0.0.1 --port 8000
 - **PrimeVue 4** + `@primeuix/themes` (не PrimeVue 5 — там платная лицензия)
 - **Pinia**
 - **openapi-ts** (`@hey-api/openapi-ts`) — клиент из `openapi.json`
-- Auth: страница `/login`, Pinia `stores/auth`, router guard, Bearer из `localStorage` (`template_auth_token`)
+- Auth: страница `/login`, Pinia `stores/auth`, router guard, Bearer из `localStorage` (`potyk_mu_auth_token`)
 - После логина: `/` → `/items`; пример списка на `/items`
 - Dev-proxy: `/api` → `http://127.0.0.1:8000`
 
@@ -119,19 +91,18 @@ npm run openapi:sync
 
 #### Локальная БД и тест UI
 
-- `setup-deps.bat` / `scripts/setup.ps1` вызывают `uv run template-init-db`: миграции до head + bootstrap-пользователь. На новой машине с `TEMPLATE_ENV=local` база с `admin` / `admin` создаётся уже при сетапе.
-- Если `users` пуста и `TEMPLATE_ENV=local`, бэк при старте тоже bootstrap'ит.
+- `setup-deps.bat` / `scripts/setup.ps1` вызывают `uv run potyk-mu-init-db`: миграции до head + bootstrap-пользователь. На новой машине с `POTYK_MU_ENV=local` база с `admin` / `admin` создаётся уже при сетапе.
+- Если `users` пуста и `POTYK_MU_ENV=local`, бэк при старте тоже bootstrap'ит.
 - Для теста UI на локалке: **`admin` / `admin`**.
-- Вручную: `cd backend; uv run template-init-db`.
+- Вручную: `cd backend; uv run potyk-mu-init-db`.
 
 ### Инфра
 
 - **Lefthook** — pre-commit (ruff/biome) + pre-push (полный QA, включая pip-audit / npm audit)
-- **GitHub Actions** — `.github/workflows/ci.yml`: QA backend/frontend + build фронта. Деплой в шаблоне не настроен — добавь после init под конкретный хост (`ops/README.md`)
+- **GitHub Actions** — `.github/workflows/ci.yml`: QA backend/frontend + build фронта. Деплой пока не настроен (`ops/README.md`)
 - **Dependabot** — `.github/dependabot.yml`
 - **`start.bat`** — бек + фронт + открытие браузера
 - **`scripts/setup.ps1`** — агентский сетап без pause
-- **`scripts/init-project.ps1`** — переименование плейсхолдеров шаблона
 
 ## Как добавлять фичу
 
@@ -142,14 +113,12 @@ npm run openapi:sync
 5. Pytest на API и Vitest на store.
 6. QA backend + frontend.
 
-Картинки, Telegram login, публичные страницы, S3 backup — паттерны из `62tattoo-web`, в шаблон специально не тащились.
-
 ## Структура
 
 ```
-backend/src/template_api/   # FastAPI app
+backend/src/potyk_mu_api/   # FastAPI app
   db.py                     # SQLAlchemy engine / session / run_migrations
-  init_db.py                # CLI template-init-db
+  init_db.py                # CLI potyk-mu-init-db
   user_model.py             # ORM User
   item_model.py             # пример ORM Item
   auth.py                   # JWT, login/me/logout, bootstrap

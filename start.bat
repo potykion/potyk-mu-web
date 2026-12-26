@@ -7,8 +7,8 @@ call :refresh_path
 set "BACKEND_PORT=8000"
 set "FRONTEND_PORT=5173"
 set "FRONTEND_URL=http://127.0.0.1:%FRONTEND_PORT%/"
-set "API_MODULE=template_api.main:app"
-set "APP_LABEL=potyk-templ"
+set "API_MODULE=potyk_mu_api.main:app"
+set "APP_LABEL=potyk-mu"
 
 where uv >nul 2>&1
 if errorlevel 1 (

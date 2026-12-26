@@ -7,7 +7,7 @@ from sqlalchemy import create_engine, event, inspect
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-from template_api.config import settings
+from potyk_mu_api.config import settings
 
 _BACKEND_DIR = Path(__file__).resolve().parents[2]
 _ALEMBIC_INI = _BACKEND_DIR / "alembic.ini"
@@ -57,7 +57,7 @@ def get_engine() -> Engine:
     if _engine is None:
         url = settings.database_url
         if not url:
-            raise RuntimeError("TEMPLATE_DATABASE_URL / database path is not configured")
+            raise RuntimeError("POTYK_MU_DATABASE_URL / database path is not configured")
         _engine = _create_engine(url)
         _session_factory = sessionmaker(bind=_engine, autoflush=False, autocommit=False)
     return _engine
@@ -98,12 +98,12 @@ def run_migrations() -> None:
     Если БД уже создали через старый create_all (есть users, нет alembic_version) —
     один раз stamp'аем 0001_create_users и дальше upgrade до head.
     """
-    import template_api.item_model  # noqa: F401
-    import template_api.user_model  # noqa: F401
+    import potyk_mu_api.item_model  # noqa: F401
+    import potyk_mu_api.user_model  # noqa: F401
 
     url = settings.database_url
     if not url:
-        raise RuntimeError("TEMPLATE_DATABASE_URL / database path is not configured")
+        raise RuntimeError("POTYK_MU_DATABASE_URL / database path is not configured")
 
     engine = get_engine()
     table_names = set(inspect(engine).get_table_names())
