@@ -7,7 +7,7 @@ import { RouterLink } from "vue-router";
 import { usePlayerStore } from "@/stores/player";
 
 const player = usePlayerStore();
-const { track, audioUrl, loading, error } = storeToRefs(player);
+const { track, audioUrl, loading, error, canGoPrevious } = storeToRefs(player);
 
 const audioRef = ref<HTMLAudioElement | null>(null);
 const playing = ref(false);
@@ -50,6 +50,14 @@ async function onToggle(): Promise<void> {
   await player.loadRandomTrack();
 }
 
+async function onPrevious(): Promise<void> {
+  await player.playPrevious();
+}
+
+async function onNext(): Promise<void> {
+  await player.playNext();
+}
+
 function onPlay(): void {
   playing.value = true;
 }
@@ -72,14 +80,31 @@ onBeforeUnmount(() => {
     <Message v-if="error" severity="error" :closable="false">{{ error }}</Message>
 
     <section class="player">
-      <Button
-        :label="playLabel"
-        :icon="playIcon"
-        :loading="loading"
-        rounded
-        class="play-btn"
-        @click="onToggle"
-      />
+      <div class="controls">
+        <Button
+          label="Пред. трек"
+          icon="pi pi-step-backward"
+          severity="secondary"
+          :disabled="!canGoPrevious || loading"
+          @click="onPrevious"
+        />
+        <Button
+          :label="playLabel"
+          :icon="playIcon"
+          :loading="loading"
+          rounded
+          class="play-btn"
+          @click="onToggle"
+        />
+        <Button
+          label="След. трек"
+          icon="pi pi-step-forward"
+          icon-pos="right"
+          severity="secondary"
+          :disabled="loading"
+          @click="onNext"
+        />
+      </div>
 
       <div v-if="track" class="meta">
         <div class="title">{{ track.title }}</div>
@@ -135,6 +160,13 @@ h1 {
   padding: 1.25rem;
   border: 1px solid #e2e8f0;
   background: rgba(255, 255, 255, 0.92);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .play-btn {

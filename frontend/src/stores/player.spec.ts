@@ -8,6 +8,31 @@ vi.mock("@/api", () => ({
 
 import { randomTrack } from "@/api";
 
+const firstTrack = {
+  id: "abc",
+  title: "Song",
+  artist: "Band",
+  filename: "song.mp3",
+  media_type: "audio/mpeg",
+};
+
+const secondTrack = {
+  id: "def",
+  title: "Next Song",
+  artist: "Other",
+  filename: "next.mp3",
+  media_type: "audio/mpeg",
+};
+
+function mockRandomTrack(track: typeof firstTrack): void {
+  vi.mocked(randomTrack).mockResolvedValueOnce({
+    data: track,
+    error: undefined,
+    request: new Request("http://localhost/api/player/random"),
+    response: new Response(),
+  } as Awaited<ReturnType<typeof randomTrack>>);
+}
+
 describe("usePlayerStore", () => {
   beforeEach(() => {
     setActivePinia(createPinia());
@@ -23,18 +48,7 @@ describe("usePlayerStore", () => {
 
   it("loads a random track and audio blob", async () => {
     localStorage.setItem("potyk_mu_auth_token", "tok");
-    vi.mocked(randomTrack).mockResolvedValue({
-      data: {
-        id: "abc",
-        title: "Song",
-        artist: "Band",
-        filename: "song.mp3",
-        media_type: "audio/mpeg",
-      },
-      error: undefined,
-      request: new Request("http://localhost/api/player/random"),
-      response: new Response(),
-    } as Awaited<ReturnType<typeof randomTrack>>);
+    mockRandomTrack(firstTrack);
     vi.mocked(fetch).mockResolvedValue(
       new Response(new Blob(["audio"]), { status: 200, headers: { "Content-Type": "audio/mpeg" } }),
     );
@@ -47,6 +61,7 @@ describe("usePlayerStore", () => {
     expect(store.track?.artist).toBe("Band");
     expect(store.audioUrl).toBe("blob:track");
     expect(store.error).toBeNull();
+    expect(store.canGoPrevious).toBe(false);
   });
 
   it("stores error when random track fails", async () => {
@@ -63,5 +78,35 @@ describe("usePlayerStore", () => {
     expect(ok).toBe(false);
     expect(store.track).toBeNull();
     expect(store.error).toBe("В каталоге нет аудиофайлов");
+  });
+
+  it("goes to the next random track and back to the previous one", async () => {
+    localStorage.setItem("potyk_mu_auth_token", "tok");
+    mockRandomTrack(firstTrack);
+    mockRandomTrack(secondTrack);
+    vi.mocked(fetch).mockImplementation(
+      async () =>
+        new Response(new Blob(["audio"]), {
+          status: 200,
+          headers: { "Content-Type": "audio/mpeg" },
+        }),
+    );
+
+    const store = usePlayerStore();
+    expect(await store.loadRandomTrack()).toBe(true);
+    expect(store.track?.id).toBe("abc");
+
+    expect(await store.playNext()).toBe(true);
+    expect(store.track?.id).toBe("def");
+    expect(store.canGoPrevious).toBe(true);
+    expect(randomTrack).toHaveBeenCalledTimes(2);
+
+    expect(await store.playPrevious()).toBe(true);
+    expect(store.track?.id).toBe("abc");
+    expect(store.canGoPrevious).toBe(false);
+
+    expect(await store.playNext()).toBe(true);
+    expect(store.track?.id).toBe("def");
+    expect(randomTrack).toHaveBeenCalledTimes(2);
   });
 });
