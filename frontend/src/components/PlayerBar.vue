@@ -84,7 +84,7 @@ onBeforeUnmount(() => {
 
 <template>
   <footer class="player-bar" :style="accentStyle" aria-label="Плеер">
-    <div class="bar-info">
+    <div class="bar-info island">
       <div class="bar-cover">
         <img v-if="coverUrl" :src="coverUrl" alt="" class="bar-cover-image" />
         <i v-else class="pi pi-image bar-cover-placeholder" aria-hidden="true"></i>
@@ -123,7 +123,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div class="bar-main">
+    <div class="bar-main island">
       <div class="bar-progress">
         <span class="time">{{ currentTimeLabel }}</span>
         <input
@@ -142,7 +142,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div class="bar-actions">
+    <div class="bar-actions island">
       <Button
         :icon="volumeIcon"
         severity="secondary"
@@ -186,34 +186,44 @@ onBeforeUnmount(() => {
 <style scoped>
 .player-bar {
   position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  right: 0.7rem;
+  bottom: 0.7rem;
+  left: 0.7rem;
   z-index: 20;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 32rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 32rem) minmax(0, 1fr);
   grid-template-areas: "info main actions";
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.45rem 1rem;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.island {
+  min-width: 0;
+  padding: 0.22rem 0.55rem;
+  border: 1px solid var(--player-glass-border);
+  border-radius: 1.05rem;
   background: var(--player-glass);
-  border-top: 1px solid var(--player-glass-border);
-  box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
   backdrop-filter: blur(18px) saturate(1.2);
+  pointer-events: auto;
 }
 
 .bar-info {
   grid-area: info;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  min-width: 0;
+  justify-self: start;
+  gap: 0.45rem;
+  max-width: 100%;
 }
 
 .bar-cover {
   flex: 0 0 auto;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2rem;
+  height: 2rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -237,8 +247,9 @@ onBeforeUnmount(() => {
 
 .bar-meta {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: 0.05rem;
   min-width: 0;
 }
 
@@ -266,8 +277,11 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  justify-self: center;
+  align-self: stretch;
   gap: 0.1rem;
-  width: 100%;
+  width: min(32rem, 100%);
   min-width: 0;
 }
 
@@ -276,12 +290,12 @@ onBeforeUnmount(() => {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  margin-left: 0.5rem;
+  gap: 0.15rem;
+  margin-left: 0.15rem;
 }
 
 .skip-btn {
-  --p-button-icon-only-width: 2rem;
+  --p-button-icon-only-width: 1.75rem;
   --p-button-secondary-background: transparent;
   --p-button-secondary-hover-background: var(--player-accent-soft, rgba(59, 130, 246, 0.12));
   --p-button-secondary-active-background: var(--player-accent-soft, rgba(59, 130, 246, 0.18));
@@ -291,18 +305,18 @@ onBeforeUnmount(() => {
   --p-button-secondary-color: var(--player-accent-ink, #1d4ed8);
   --p-button-secondary-hover-color: var(--player-accent-ink-hover, #1e40af);
   --p-button-secondary-active-color: var(--player-accent-ink-hover, #1e40af);
-  width: 2rem;
-  height: 2rem;
+  width: 1.75rem;
+  height: 1.75rem;
   padding: 0;
   box-shadow: none;
 }
 
 .skip-btn :deep(.p-button-icon) {
-  font-size: 0.85rem;
+  font-size: 0.75rem;
 }
 
 .play-btn {
-  --p-button-icon-only-width: 2.5rem;
+  --p-button-icon-only-width: 2.05rem;
   --p-button-primary-background: var(--player-accent, #3b82f6);
   --p-button-primary-hover-background: var(--player-accent-hover, #2563eb);
   --p-button-primary-active-background: var(--player-accent-active, #1d4ed8);
@@ -312,14 +326,14 @@ onBeforeUnmount(() => {
   --p-button-primary-color: var(--player-on-accent, #ffffff);
   --p-button-primary-hover-color: var(--player-on-accent, #ffffff);
   --p-button-primary-active-color: var(--player-on-accent, #ffffff);
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.05rem;
+  height: 2.05rem;
   padding: 0;
   box-shadow: 0 2px 8px var(--player-accent-border, rgba(15, 23, 42, 0.18));
 }
 
 .play-btn :deep(.p-button-icon) {
-  font-size: 1rem;
+  font-size: 0.88rem;
 }
 
 .bar-progress {
@@ -327,6 +341,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 0.5rem;
   width: 100%;
+  height: 100%;
 }
 
 .time {
@@ -350,7 +365,7 @@ onBeforeUnmount(() => {
   --progress: 0%;
   flex: 1 1 auto;
   width: 100%;
-  height: 1rem;
+  height: 0.78rem;
   margin: 0;
   padding: 0;
   appearance: none;
@@ -365,7 +380,7 @@ onBeforeUnmount(() => {
 }
 
 .seek::-webkit-slider-runnable-track {
-  height: 0.3rem;
+  height: 0.38rem;
   border-radius: 999px;
   background: linear-gradient(
     to right,
@@ -377,8 +392,8 @@ onBeforeUnmount(() => {
 .seek::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 0.7rem;
-  height: 0.7rem;
+  width: 0.78rem;
+  height: 0.78rem;
   margin-top: -0.2rem;
   border: none;
   border-radius: 50%;
@@ -387,20 +402,20 @@ onBeforeUnmount(() => {
 }
 
 .seek::-moz-range-track {
-  height: 0.3rem;
+  height: 0.38rem;
   border-radius: 999px;
   background: #cbd5e1;
 }
 
 .seek::-moz-range-progress {
-  height: 0.3rem;
+  height: 0.38rem;
   border-radius: 999px;
   background: var(--player-accent-ink, #1d4ed8);
 }
 
 .seek::-moz-range-thumb {
-  width: 0.7rem;
-  height: 0.7rem;
+  width: 0.78rem;
+  height: 0.78rem;
   border: none;
   border-radius: 50%;
   background: var(--player-accent-ink, #1d4ed8);
@@ -412,6 +427,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  justify-self: end;
   gap: 0.2rem;
 }
 
@@ -439,24 +455,29 @@ onBeforeUnmount(() => {
 
 @media (max-width: 1024px) {
   .player-bar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "info actions"
-      "main main";
-    gap: 0.35rem 0.6rem;
-    padding: 0.4rem 0.7rem;
+    grid-template-columns: minmax(0, 1fr) minmax(12rem, 24rem) minmax(0, 1fr);
   }
 }
 
 @media (max-width: 720px) {
-  .bar-cover {
-    width: 2rem;
-    height: 2rem;
+  .player-bar {
+    right: 0.5rem;
+    bottom: 0.5rem;
+    left: 0.5rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "info actions"
+      "main main";
+    gap: 0.4rem;
+  }
+
+  .bar-info,
+  .bar-actions {
+    justify-self: stretch;
   }
 
   .bar-controls {
-    gap: 0.25rem;
-    margin-left: 0.25rem;
+    gap: 0.1rem;
   }
 
   .volume-slider {

@@ -97,7 +97,7 @@ async function onNext(): Promise<void> {
 <style scoped>
 .page {
   min-height: calc(100vh - 4rem);
-  padding: 1.5rem 0.5rem 8rem;
+  padding: 1.5rem 0.5rem 6.8rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -319,14 +319,10 @@ async function onNext(): Promise<void> {
   flex-direction: column;
   align-items: center;
   gap: 0.2rem;
-  min-width: min(18rem, 100%);
-  padding: 0.7rem 1.2rem 0.8rem;
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  border-radius: 1rem;
-  background: var(--player-glass);
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  width: min(36rem, 100%);
+  padding: 0;
+  background: transparent;
   text-align: center;
-  backdrop-filter: blur(16px) saturate(1.1);
 }
 
 .title {
@@ -334,15 +330,27 @@ async function onNext(): Promise<void> {
   font-size: 1.12rem;
   font-weight: 700;
   letter-spacing: 0.01em;
+  text-shadow: 0 1px 10px rgba(248, 250, 252, 0.85);
 }
 
 .artist {
   color: var(--player-text-muted);
   font-size: 0.95rem;
   font-weight: 550;
+  text-shadow: 0 1px 10px rgba(248, 250, 252, 0.85);
+}
+
+@media (max-width: 1024px) {
+  .page {
+    padding-bottom: 6.8rem;
+  }
 }
 
 @media (max-width: 520px) {
+  .page {
+    padding-bottom: 9.2rem;
+  }
+
   .cover-row {
     grid-template-columns: minmax(3.2rem, 1fr) auto minmax(3.2rem, 1fr);
   }

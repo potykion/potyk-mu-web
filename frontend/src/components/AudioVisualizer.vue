@@ -175,7 +175,7 @@ watch(mode, () => {
   position: fixed;
   z-index: 15;
   right: 1rem;
-  bottom: 6.2rem;
+  bottom: 4.6rem;
   pointer-events: auto;
   margin: 0;
   padding: 0.28rem 0.7rem;
@@ -202,10 +202,16 @@ watch(mode, () => {
   outline-offset: 2px;
 }
 
+@media (max-width: 1024px) {
+  .visualizer-mode {
+    bottom: 4.6rem;
+  }
+}
+
 @media (max-width: 520px) {
   .visualizer-mode {
     right: 0.7rem;
-    bottom: 7.4rem;
+    bottom: 7.1rem;
   }
 }
 </style>

@@ -58,7 +58,7 @@ async function onSave(): Promise<void> {
 .page {
   max-width: 48rem;
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 8rem;
+  padding: 1.5rem 1.5rem 6.8rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -97,5 +97,17 @@ h1 {
 
 .w-full {
   width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .page {
+    padding-bottom: 6.8rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .page {
+    padding-bottom: 9.2rem;
+  }
 }
 </style>

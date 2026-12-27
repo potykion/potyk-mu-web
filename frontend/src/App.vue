@@ -102,29 +102,35 @@ async function onLogout(): Promise<void> {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.86) 0%,
-    rgba(255, 255, 255, 0.62) 100%
-  );
-  border-bottom: 1px solid var(--player-glass-border);
-  backdrop-filter: blur(18px) saturate(1.15);
+  padding: 0.65rem 0.7rem 0.15rem;
+  background: transparent;
+  pointer-events: none;
 }
 
 .app-bar {
   --p-menubar-background: transparent;
+  --p-menubar-padding: 0;
+  --p-menubar-gap: 0.45rem;
   border: none;
   border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: auto;
+}
+
+.app-bar :deep(.p-menubar-root-list) {
+  gap: 0.4rem;
   background: transparent;
   box-shadow: none;
 }
 
 .app-bar :deep(.p-menubar-item-content) {
   border: 1px solid var(--player-glass-border);
-  border-radius: 0.65rem;
+  border-radius: 0.85rem;
   background: var(--player-glass);
   color: var(--player-text);
-  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(18px) saturate(1.15);
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease,
@@ -159,10 +165,11 @@ async function onLogout(): Promise<void> {
   position: relative;
   order: -1;
   border: 1px solid var(--player-glass-border);
-  border-radius: 0.65rem;
+  border-radius: 0.85rem;
   background: var(--player-glass);
   color: var(--player-text);
-  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(18px) saturate(1.15);
 }
 
 .app-bar :deep(.p-menubar-button:hover) {
@@ -173,10 +180,11 @@ async function onLogout(): Promise<void> {
 
 .bar-end :deep(.p-button) {
   border: 1px solid var(--player-glass-border);
-  border-radius: 0.65rem;
+  border-radius: 0.85rem;
   background: var(--player-glass);
   color: var(--player-text);
-  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(18px) saturate(1.15);
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease,
@@ -194,18 +202,42 @@ async function onLogout(): Promise<void> {
 }
 
 .brand {
-  margin-right: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  margin-right: 0.15rem;
+  padding: 0.42rem 0.85rem;
+  border: 1px solid var(--player-glass-border);
+  border-radius: 0.85rem;
+  background: var(--player-glass);
   color: var(--player-text);
   font-weight: 800;
   font-size: 1.1rem;
   letter-spacing: 0.02em;
   text-decoration: none;
   white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(18px) saturate(1.15);
 }
 
 .bar-end {
   display: flex;
   align-items: center;
   gap: 0.25rem;
+}
+
+@media (max-width: 960px) {
+  .app-top {
+    padding: 0.55rem 0.5rem 0.1rem;
+  }
+
+  .app-bar.p-menubar-mobile-active :deep(.p-menubar-root-list) {
+    margin-top: 0.45rem;
+    padding: 0.4rem;
+    border: 1px solid var(--player-glass-border);
+    border-radius: 1rem;
+    background: var(--player-glass);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+    backdrop-filter: blur(18px) saturate(1.15);
+  }
 }
 </style>
