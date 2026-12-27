@@ -458,14 +458,52 @@ onBeforeUnmount(() => {
     <Message v-if="error" severity="error" :closable="false" class="error">{{ error }}</Message>
 
     <section class="player">
-      <div class="cover">
+      <button
+        type="button"
+        class="cover"
+        :aria-label="playLabel"
+        :disabled="loading"
+        @click="onToggle"
+      >
         <img v-if="coverUrl" :src="coverUrl" alt="Обложка трека" class="cover-image" />
         <i v-else class="pi pi-image cover-placeholder" aria-hidden="true"></i>
-      </div>
+        <span class="cover-overlay" aria-hidden="true">
+          <i :class="playIcon"></i>
+        </span>
+      </button>
 
       <div v-if="track" class="meta">
         <div class="title">{{ track.title }}</div>
         <div class="artist">{{ artistLabel }}</div>
+      </div>
+
+      <div class="main-controls" aria-label="Управление воспроизведением">
+        <Button
+          icon="pi pi-step-backward"
+          severity="secondary"
+          rounded
+          aria-label="Предыдущий трек"
+          class="main-skip-btn"
+          :disabled="!canSkipPrevious"
+          @click="onPrevious"
+        />
+        <Button
+          :icon="playIcon"
+          :loading="loading"
+          :aria-label="playLabel"
+          rounded
+          class="main-play-btn"
+          @click="onToggle"
+        />
+        <Button
+          icon="pi pi-step-forward"
+          severity="secondary"
+          rounded
+          aria-label="Следующий трек"
+          class="main-skip-btn"
+          :disabled="loading"
+          @click="onNext"
+        />
       </div>
 
       <audio
@@ -647,19 +685,38 @@ onBeforeUnmount(() => {
   flex-direction: column;
   align-items: center;
   gap: 0.9rem;
-  width: min(24rem, 100%);
+  width: min(32rem, 100%);
 }
 
 .cover {
-  width: min(14rem, 100%);
+  position: relative;
+  width: min(22rem, 100%, 55vh);
   aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 1rem;
+  padding: 0;
+  border: none;
+  border-radius: 1.25rem;
   background: #e2e8f0;
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.22);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cover:hover:not(:disabled) {
+  transform: scale(1.02);
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.28);
+}
+
+.cover:focus-visible {
+  outline: 3px solid var(--p-primary-color, #3b82f6);
+  outline-offset: 3px;
+}
+
+.cover:disabled {
+  cursor: default;
 }
 
 .cover-image {
@@ -670,8 +727,66 @@ onBeforeUnmount(() => {
 }
 
 .cover-placeholder {
-  font-size: 3rem;
+  font-size: 4rem;
   color: #94a3b8;
+}
+
+.cover-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.32);
+  color: #ffffff;
+  font-size: 3rem;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.cover:hover .cover-overlay,
+.cover:focus-visible .cover-overlay {
+  opacity: 1;
+}
+
+.main-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.main-skip-btn {
+  --p-button-icon-only-width: 2.75rem;
+  --p-button-secondary-background: #ffffff;
+  --p-button-secondary-hover-background: #f8fafc;
+  --p-button-secondary-active-background: #e2e8f0;
+  --p-button-secondary-border-color: #94a3b8;
+  --p-button-secondary-hover-border-color: #64748b;
+  --p-button-secondary-active-border-color: #64748b;
+  --p-button-secondary-color: #334155;
+  --p-button-secondary-hover-color: #0f172a;
+  --p-button-secondary-active-color: #0f172a;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+}
+
+.main-skip-btn :deep(.p-button-icon) {
+  font-size: 1.05rem;
+}
+
+.main-play-btn {
+  --p-button-icon-only-width: 3.5rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+}
+
+.main-play-btn :deep(.p-button-icon) {
+  font-size: 1.35rem;
 }
 
 .meta {
