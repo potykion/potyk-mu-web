@@ -136,21 +136,21 @@ async function onNext(): Promise<void> {
   flex-direction: column;
   align-items: center;
   gap: 0.9rem;
-  width: min(32rem, 100%);
+  width: min(46rem, 100%);
 }
 
 .cover-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.25rem;
+  gap: 1.5rem;
   width: 100%;
 }
 
 .cover {
   position: relative;
   flex: 0 1 auto;
-  width: min(22rem, 55vh, calc(100% - 10.5rem));
+  width: min(30rem, 58vh, calc(100% - 14rem));
   aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
@@ -192,7 +192,7 @@ async function onNext(): Promise<void> {
 }
 
 .main-skip-btn {
-  --p-button-icon-only-width: 4rem;
+  --p-button-icon-only-width: 5.5rem;
   --p-button-secondary-background: transparent;
   --p-button-secondary-hover-background: rgba(15, 23, 42, 0.06);
   --p-button-secondary-active-background: rgba(15, 23, 42, 0.12);
@@ -203,14 +203,14 @@ async function onNext(): Promise<void> {
   --p-button-secondary-hover-color: #0f172a;
   --p-button-secondary-active-color: #0f172a;
   flex: 0 0 auto;
-  width: 4rem;
-  height: 4rem;
+  width: 5.5rem;
+  height: 5.5rem;
   padding: 0;
   box-shadow: none;
 }
 
 .main-skip-btn :deep(.p-button-icon) {
-  font-size: 1.5rem;
+  font-size: 2rem;
 }
 
 .meta {
@@ -236,17 +236,17 @@ async function onNext(): Promise<void> {
   }
 
   .cover {
-    width: min(22rem, 55vh, calc(100% - 7.5rem));
+    width: min(30rem, 58vh, calc(100% - 9rem));
   }
 
   .main-skip-btn {
-    --p-button-icon-only-width: 3rem;
-    width: 3rem;
-    height: 3rem;
+    --p-button-icon-only-width: 3.5rem;
+    width: 3.5rem;
+    height: 3.5rem;
   }
 
   .main-skip-btn :deep(.p-button-icon) {
-    font-size: 1.15rem;
+    font-size: 1.4rem;
   }
 }
 </style>

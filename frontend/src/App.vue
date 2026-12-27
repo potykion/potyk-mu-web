@@ -111,11 +111,11 @@ async function onLogout(): Promise<void> {
 }
 
 .app-bar :deep(.p-menubar-item-content) {
-  border: 1px solid rgba(15, 23, 42, 0.2);
+  border: 1px solid rgba(15, 23, 42, 0.18);
   border-radius: 0.65rem;
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.24);
   color: #1e293b;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease,
@@ -123,8 +123,8 @@ async function onLogout(): Promise<void> {
 }
 
 .app-bar :deep(.p-menubar-item-content:hover) {
-  border-color: rgba(15, 23, 42, 0.35);
-  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(15, 23, 42, 0.32);
+  background: rgba(255, 255, 255, 0.45);
   color: #0f172a;
 }
 
@@ -133,34 +133,35 @@ async function onLogout(): Promise<void> {
 }
 
 .app-bar :deep(.p-menubar-item-active > .p-menubar-item-content) {
-  border-color: #0f172a;
-  background: #1e293b;
+  border-color: rgba(15, 23, 42, 0.55);
+  background: rgba(15, 23, 42, 0.68);
   color: #f8fafc;
   font-weight: 600;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
 }
 
 .app-bar :deep(.p-menubar-item-active > .p-menubar-item-content:hover) {
-  border-color: #0f172a;
-  background: #0f172a;
+  border-color: rgba(15, 23, 42, 0.7);
+  background: rgba(15, 23, 42, 0.8);
   color: #ffffff;
 }
 
 .app-bar :deep(.p-menubar-button) {
   position: relative;
   order: -1;
-  border: 1px solid rgba(15, 23, 42, 0.2);
+  border: 1px solid rgba(15, 23, 42, 0.18);
   border-radius: 0.65rem;
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.24);
   color: #1e293b;
+  backdrop-filter: blur(12px);
 }
 
 .bar-end :deep(.p-button) {
-  border: 1px solid rgba(15, 23, 42, 0.2);
+  border: 1px solid rgba(15, 23, 42, 0.18);
   border-radius: 0.65rem;
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.24);
   color: #1e293b;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease,
@@ -168,8 +169,8 @@ async function onLogout(): Promise<void> {
 }
 
 .bar-end :deep(.p-button:hover) {
-  border-color: rgba(15, 23, 42, 0.35);
-  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(15, 23, 42, 0.32);
+  background: rgba(255, 255, 255, 0.45);
   color: #0f172a;
 }
 
@@ -179,12 +180,16 @@ async function onLogout(): Promise<void> {
 
 .brand {
   margin-right: 0.75rem;
-  color: inherit;
-  font-weight: 700;
-  font-size: 1.05rem;
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 1.1rem;
   letter-spacing: 0.02em;
   text-decoration: none;
   white-space: nowrap;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 8px rgba(255, 255, 255, 0.85),
+    0 0 20px rgba(255, 255, 255, 0.6);
 }
 
 .bar-end {
