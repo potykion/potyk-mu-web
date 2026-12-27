@@ -194,8 +194,8 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 0.75rem;
   padding: 0.4rem 1rem;
-  background: rgba(255, 255, 255, 0.35);
-  border-top: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
   box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.05);
   backdrop-filter: blur(16px) saturate(1.4);
 }
