@@ -32,6 +32,8 @@ export function useCoverPalette() {
       "--player-accent-hover": current.accentHover,
       "--player-accent-active": current.accentActive,
       "--player-on-accent": current.onAccent,
+      "--player-accent-ink": current.accentInk,
+      "--player-accent-ink-hover": current.accentInkHover,
       "--player-accent-soft": current.accentSoft,
       "--player-accent-border": current.accentBorder,
     } as CSSProperties;

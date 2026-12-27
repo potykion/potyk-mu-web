@@ -116,7 +116,7 @@ async function onLogout(): Promise<void> {
   border: 1px solid var(--player-accent-border, rgba(15, 23, 42, 0.18));
   border-radius: 0.65rem;
   background: rgba(255, 255, 255, 0.24);
-  color: var(--player-accent, #1e293b);
+  color: var(--player-accent-ink, #1e293b);
   backdrop-filter: blur(12px);
   transition:
     background-color 0.15s ease,
@@ -127,7 +127,7 @@ async function onLogout(): Promise<void> {
 .app-bar :deep(.p-menubar-item-content:hover) {
   border-color: var(--player-accent, rgba(15, 23, 42, 0.32));
   background: var(--player-accent-soft, rgba(255, 255, 255, 0.45));
-  color: var(--player-accent-hover, #0f172a);
+  color: var(--player-accent-ink-hover, #0f172a);
 }
 
 .app-bar :deep(.p-menubar-item-link) {
@@ -154,21 +154,21 @@ async function onLogout(): Promise<void> {
   border: 1px solid var(--player-accent-border, rgba(15, 23, 42, 0.18));
   border-radius: 0.65rem;
   background: rgba(255, 255, 255, 0.24);
-  color: var(--player-accent, #1e293b);
+  color: var(--player-accent-ink, #1e293b);
   backdrop-filter: blur(12px);
 }
 
 .app-bar :deep(.p-menubar-button:hover) {
   border-color: var(--player-accent, rgba(15, 23, 42, 0.32));
   background: var(--player-accent-soft, rgba(255, 255, 255, 0.45));
-  color: var(--player-accent-hover, #0f172a);
+  color: var(--player-accent-ink-hover, #0f172a);
 }
 
 .bar-end :deep(.p-button) {
   border: 1px solid var(--player-accent-border, rgba(15, 23, 42, 0.18));
   border-radius: 0.65rem;
   background: rgba(255, 255, 255, 0.24);
-  color: var(--player-accent, #1e293b);
+  color: var(--player-accent-ink, #1e293b);
   backdrop-filter: blur(12px);
   transition:
     background-color 0.15s ease,
@@ -179,7 +179,7 @@ async function onLogout(): Promise<void> {
 .bar-end :deep(.p-button:hover) {
   border-color: var(--player-accent, rgba(15, 23, 42, 0.32));
   background: var(--player-accent-soft, rgba(255, 255, 255, 0.45));
-  color: var(--player-accent-hover, #0f172a);
+  color: var(--player-accent-ink-hover, #0f172a);
 }
 
 .bar-end :deep(.p-button .p-button-icon) {

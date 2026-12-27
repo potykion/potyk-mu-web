@@ -287,9 +287,9 @@ onBeforeUnmount(() => {
   --p-button-secondary-border-color: transparent;
   --p-button-secondary-hover-border-color: transparent;
   --p-button-secondary-active-border-color: transparent;
-  --p-button-secondary-color: var(--player-accent, #334155);
-  --p-button-secondary-hover-color: var(--player-accent-hover, #0f172a);
-  --p-button-secondary-active-color: var(--player-accent-active, #0f172a);
+  --p-button-secondary-color: var(--player-accent-ink, #1d4ed8);
+  --p-button-secondary-hover-color: var(--player-accent-ink-hover, #1e40af);
+  --p-button-secondary-active-color: var(--player-accent-ink-hover, #1e40af);
   width: 2rem;
   height: 2rem;
   padding: 0;
@@ -367,7 +367,7 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: linear-gradient(
     to right,
-    var(--player-accent, #3b82f6) 0 var(--progress),
+    var(--player-accent-ink, #1d4ed8) 0 var(--progress),
     #cbd5e1 var(--progress) 100%
   );
 }
@@ -380,7 +380,7 @@ onBeforeUnmount(() => {
   margin-top: -0.2rem;
   border: none;
   border-radius: 50%;
-  background: var(--player-accent, #3b82f6);
+  background: var(--player-accent-ink, #1d4ed8);
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
 }
 
@@ -393,7 +393,7 @@ onBeforeUnmount(() => {
 .seek::-moz-range-progress {
   height: 0.3rem;
   border-radius: 999px;
-  background: var(--player-accent, #3b82f6);
+  background: var(--player-accent-ink, #1d4ed8);
 }
 
 .seek::-moz-range-thumb {
@@ -401,7 +401,7 @@ onBeforeUnmount(() => {
   height: 0.7rem;
   border: none;
   border-radius: 50%;
-  background: var(--player-accent, #3b82f6);
+  background: var(--player-accent-ink, #1d4ed8);
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
 }
 
@@ -415,7 +415,7 @@ onBeforeUnmount(() => {
 
 .volume-btn {
   --p-button-icon-only-width: 1.9rem;
-  --p-button-text-secondary-color: var(--player-accent, #3b82f6);
+  --p-button-text-secondary-color: var(--player-accent-ink, #1d4ed8);
   --p-button-text-secondary-hover-background: var(--player-accent-soft, rgba(59, 130, 246, 0.12));
   --p-button-text-secondary-active-background: var(--player-accent-soft, rgba(59, 130, 246, 0.18));
   width: 1.9rem;
@@ -425,7 +425,7 @@ onBeforeUnmount(() => {
 }
 
 .action-btn {
-  --p-button-text-secondary-color: var(--player-accent, #3b82f6);
+  --p-button-text-secondary-color: var(--player-accent-ink, #1d4ed8);
   --p-button-text-secondary-hover-background: var(--player-accent-soft, rgba(59, 130, 246, 0.12));
   --p-button-text-secondary-active-background: var(--player-accent-soft, rgba(59, 130, 246, 0.18));
 }

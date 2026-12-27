@@ -3,6 +3,8 @@ export type CoverPalette = {
   accentHover: string;
   accentActive: string;
   onAccent: string;
+  accentInk: string;
+  accentInkHover: string;
   accentSoft: string;
   accentBorder: string;
 };
@@ -12,6 +14,8 @@ export const DEFAULT_COVER_PALETTE: CoverPalette = {
   accentHover: "#2563eb",
   accentActive: "#1d4ed8",
   onAccent: "#ffffff",
+  accentInk: "#1d4ed8",
+  accentInkHover: "#1e40af",
   accentSoft: "rgba(59, 130, 246, 0.16)",
   accentBorder: "rgba(59, 130, 246, 0.42)",
 };
@@ -112,6 +116,27 @@ function pickOnAccent(color: Rgb): string {
   return contrastWithWhite >= contrastWithDark ? "#ffffff" : "#0f172a";
 }
 
+const LIGHT_SURFACE_LUMINANCE = relativeLuminance({ r: 248, g: 250, b: 252 });
+const MIN_TEXT_CONTRAST = 4.5;
+
+function contrastRatio(first: Rgb, secondLuminance: number): number {
+  const firstLuminance = relativeLuminance(first);
+  const lighter = Math.max(firstLuminance, secondLuminance);
+  const darker = Math.min(firstLuminance, secondLuminance);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/** Затемняет оттенок до контраста текста на светлой поверхности (>= 4.5:1). */
+function pickInk(h: number, s: number, startLightness: number): Rgb {
+  let lightness = Math.min(startLightness, 0.42);
+  let color = hslToRgb({ h, s, l: lightness });
+  while (contrastRatio(color, LIGHT_SURFACE_LUMINANCE) < MIN_TEXT_CONTRAST && lightness > 0.14) {
+    lightness = Math.max(0.14, lightness - 0.02);
+    color = hslToRgb({ h, s, l: lightness });
+  }
+  return color;
+}
+
 /**
  * Находит самый заметный цветовой оттенок на обложке и приводит его к виду,
  * пригодному для кнопок: с достаточной насыщенностью и контрастным текстом.
@@ -170,12 +195,21 @@ export function paletteFromPixels(data: ArrayLike<number>): CoverPalette | null 
   const accentRgb = hslToRgb({ h: baseHsl.h, s: saturation, l: lightness });
   const hoverRgb = hslToRgb({ h: baseHsl.h, s: saturation, l: Math.max(0.26, lightness - 0.07) });
   const activeRgb = hslToRgb({ h: baseHsl.h, s: saturation, l: Math.max(0.2, lightness - 0.13) });
+  const inkRgb = pickInk(baseHsl.h, saturation, lightness);
+  const inkLightness = rgbToHsl(inkRgb).l;
+  const inkHoverRgb = hslToRgb({
+    h: baseHsl.h,
+    s: saturation,
+    l: Math.max(0.12, inkLightness - 0.06),
+  });
 
   return {
     accent: toHex(accentRgb),
     accentHover: toHex(hoverRgb),
     accentActive: toHex(activeRgb),
     onAccent: pickOnAccent(accentRgb),
+    accentInk: toHex(inkRgb),
+    accentInkHover: toHex(inkHoverRgb),
     accentSoft: toRgba(accentRgb, 0.16),
     accentBorder: toRgba(accentRgb, 0.42),
   };

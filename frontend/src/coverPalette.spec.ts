@@ -73,6 +73,29 @@ describe("paletteFromPixels", () => {
     expect(luminance(yellow?.accent ?? "#ffffff")).toBeGreaterThan(0.3);
   });
 
+  it("derives an ink color with readable contrast on light surfaces", () => {
+    const samples: Rgba[] = [
+      [250, 210, 20, 255],
+      [150, 190, 120, 255],
+      [240, 90, 60, 255],
+      [70, 120, 220, 255],
+      [160, 70, 190, 255],
+    ];
+    const surfaceLuminance = luminance("#f8fafc");
+
+    for (const sample of samples) {
+      const palette = paletteFromPixels(pixels([sample]));
+      if (!palette) {
+        throw new Error("expected palette");
+      }
+      const inkLuminance = luminance(palette.accentInk);
+      const contrast =
+        (Math.max(inkLuminance, surfaceLuminance) + 0.05) /
+        (Math.min(inkLuminance, surfaceLuminance) + 0.05);
+      expect(contrast).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it("derives hover and active shades from the accent", () => {
     const palette = paletteFromPixels(pixels([[200, 60, 140, 255]]));
     if (!palette) {
