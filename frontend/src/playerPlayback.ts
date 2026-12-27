@@ -1,8 +1,10 @@
-import { computed, effectScope, ref, watch } from "vue";
+import { computed, effectScope, ref, shallowRef, watch } from "vue";
 import type { Track } from "@/api";
 import { isEditableKeyboardTarget, playerHotkeyActionFromKeyboardEvent } from "@/playerHotkeys";
 import { showTrackNotification } from "@/playerNotification";
 import { usePlayerStore } from "@/stores/player";
+
+type AudioContextConstructor = typeof AudioContext;
 
 const VOLUME_KEY = "potyk_mu_volume";
 const MUTED_KEY = "potyk_mu_muted";
@@ -37,6 +39,19 @@ function saveVolume(volume: number, muted: boolean): void {
   }
 }
 
+function audioContextConstructor(): AudioContextConstructor | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  if (typeof window.AudioContext === "function") {
+    return window.AudioContext;
+  }
+  const webkitWindow = window as Window & { webkitAudioContext?: AudioContextConstructor };
+  return typeof webkitWindow.webkitAudioContext === "function"
+    ? webkitWindow.webkitAudioContext
+    : null;
+}
+
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) {
     return "0:00";
@@ -60,6 +75,9 @@ function createPlayback() {
   const duration = ref(0);
   const volume = ref(audio.volume);
   const muted = ref(audio.muted);
+  const analyser = shallowRef<AnalyserNode | null>(null);
+  let audioContext: AudioContext | null = null;
+  let graphSetup: Promise<void> | null = null;
 
   const playLabel = computed(() => (playing.value ? "Пауза" : "Играть"));
   const playIcon = computed(() => (playing.value ? "pi pi-pause" : "pi pi-play"));
@@ -89,6 +107,62 @@ function createPlayback() {
     audio.muted = muted.value;
   }
 
+  async function setupAudioGraph(): Promise<void> {
+    if (audioContext && analyser.value) {
+      if (audioContext.state === "suspended") {
+        try {
+          await audioContext.resume();
+        } catch {
+          // Контекст может ждать пользовательский жест.
+        }
+      }
+      return;
+    }
+
+    const Constructor = audioContextConstructor();
+    if (!Constructor) {
+      return;
+    }
+
+    const context = new Constructor();
+    try {
+      if (context.state === "suspended") {
+        await context.resume();
+      }
+    } catch {
+      await context.close().catch(() => undefined);
+      return;
+    }
+    if (context.state !== "running") {
+      await context.close().catch(() => undefined);
+      return;
+    }
+
+    try {
+      const source = context.createMediaElementSource(audio);
+      const nextAnalyser = context.createAnalyser();
+      nextAnalyser.fftSize = 2048;
+      nextAnalyser.smoothingTimeConstant = 0.72;
+      nextAnalyser.minDecibels = -85;
+      nextAnalyser.maxDecibels = -18;
+      source.connect(nextAnalyser);
+      nextAnalyser.connect(context.destination);
+      audioContext = context;
+      analyser.value = nextAnalyser;
+    } catch {
+      await context.close().catch(() => undefined);
+    }
+  }
+
+  function ensureAudioGraph(): Promise<void> {
+    if (!graphSetup) {
+      graphSetup = setupAudioGraph().finally(() => {
+        graphSetup = null;
+      });
+    }
+    return graphSetup;
+  }
+
   function onMuteToggle(): void {
     muted.value = !muted.value;
   }
@@ -109,6 +183,7 @@ function createPlayback() {
   }
 
   async function playCurrentOrRandom(): Promise<void> {
+    await ensureAudioGraph();
     if (player.audioUrl && !audio.ended) {
       try {
         await audio.play();
@@ -153,6 +228,7 @@ function createPlayback() {
 
   function onPlay(): void {
     playing.value = true;
+    void ensureAudioGraph();
   }
 
   function onPause(): void {
@@ -361,6 +437,7 @@ function createPlayback() {
         }
         audio.src = url;
         applyVolume();
+        await ensureAudioGraph();
         try {
           await audio.play();
         } catch {
@@ -401,6 +478,11 @@ function createPlayback() {
     audio.pause();
     audio.removeAttribute("src");
     audio.load();
+    analyser.value = null;
+    if (audioContext) {
+      void audioContext.close();
+      audioContext = null;
+    }
     playing.value = false;
     currentTime.value = 0;
     duration.value = 0;
@@ -413,6 +495,8 @@ function createPlayback() {
     duration,
     volume,
     muted,
+    analyser,
+    ensureAudioGraph,
     playLabel,
     playIcon,
     artistLabel,

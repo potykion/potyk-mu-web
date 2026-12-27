@@ -3,6 +3,7 @@ import { storeToRefs } from "pinia";
 import Button from "primevue/button";
 import Message from "primevue/message";
 import { computed } from "vue";
+import AudioVisualizer from "@/components/AudioVisualizer.vue";
 import { usePlayerPlayback } from "@/playerPlayback";
 import { usePlayerStore } from "@/stores/player";
 import { useCoverPalette } from "@/useCoverPalette";
@@ -88,6 +89,8 @@ async function onNext(): Promise<void> {
         <div class="title">{{ track.title }}</div>
         <div class="artist">{{ artistLabel }}</div>
       </div>
+
+      <AudioVisualizer />
     </section>
   </main>
 </template>
