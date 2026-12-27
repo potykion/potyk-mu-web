@@ -20,11 +20,23 @@ export const DEFAULT_COVER_PALETTE: CoverPalette = {
   accentBorder: "rgba(59, 130, 246, 0.42)",
 };
 
+export const NEUTRAL_COVER_PALETTE: CoverPalette = {
+  accent: "#404040",
+  accentHover: "#2a2a2a",
+  accentActive: "#1a1a1a",
+  onAccent: "#ffffff",
+  accentInk: "#2a2a2a",
+  accentInkHover: "#1a1a1a",
+  accentSoft: "rgba(64, 64, 64, 0.16)",
+  accentBorder: "rgba(64, 64, 64, 0.42)",
+};
+
 type Rgb = { r: number; g: number; b: number };
 type Hsl = { h: number; s: number; l: number };
 
 const HUE_BUCKETS = 24;
 const SAMPLE_SIZE = 48;
+const MIN_CHROMATIC_SHARE = 0.08;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -140,19 +152,23 @@ function pickInk(h: number, s: number, startLightness: number): Rgb {
 /**
  * Находит самый заметный цветовой оттенок на обложке и приводит его к виду,
  * пригодному для кнопок: с достаточной насыщенностью и контрастным текстом.
- * Возвращает null, если в пикселях нет выраженного цветного оттенка.
+ * Для почти чёрно-белых обложек возвращает нейтральную серую палитру.
+ * Пустые или полностью прозрачные пиксели дают null.
  */
 export function paletteFromPixels(data: ArrayLike<number>): CoverPalette | null {
   const bucketWeight = new Array<number>(HUE_BUCKETS).fill(0);
   const bucketRed = new Array<number>(HUE_BUCKETS).fill(0);
   const bucketGreen = new Array<number>(HUE_BUCKETS).fill(0);
   const bucketBlue = new Array<number>(HUE_BUCKETS).fill(0);
+  let opaqueCount = 0;
+  let chromaticCount = 0;
 
   for (let i = 0; i + 3 < data.length; i += 4) {
     const alpha = data[i + 3] ?? 0;
     if (alpha < 128) {
       continue;
     }
+    opaqueCount += 1;
     const color: Rgb = {
       r: data[i] ?? 0,
       g: data[i + 1] ?? 0,
@@ -162,12 +178,17 @@ export function paletteFromPixels(data: ArrayLike<number>): CoverPalette | null 
     if (hsl.l < 0.08 || hsl.l > 0.94 || hsl.s < 0.15) {
       continue;
     }
+    chromaticCount += 1;
     const weight = hsl.s * (1 - Math.abs(hsl.l - 0.5) * 1.2) + 0.05;
     const bucket = Math.min(HUE_BUCKETS - 1, Math.floor((hsl.h / 360) * HUE_BUCKETS));
     bucketWeight[bucket] = (bucketWeight[bucket] ?? 0) + weight;
     bucketRed[bucket] = (bucketRed[bucket] ?? 0) + color.r * weight;
     bucketGreen[bucket] = (bucketGreen[bucket] ?? 0) + color.g * weight;
     bucketBlue[bucket] = (bucketBlue[bucket] ?? 0) + color.b * weight;
+  }
+
+  if (opaqueCount === 0) {
+    return null;
   }
 
   let bestBucket = -1;
@@ -179,8 +200,8 @@ export function paletteFromPixels(data: ArrayLike<number>): CoverPalette | null 
       bestBucket = bucket;
     }
   }
-  if (bestBucket < 0 || bestWeight <= 0) {
-    return null;
+  if (bestBucket < 0 || bestWeight <= 0 || chromaticCount / opaqueCount < MIN_CHROMATIC_SHARE) {
+    return NEUTRAL_COVER_PALETTE;
   }
 
   const average: Rgb = {

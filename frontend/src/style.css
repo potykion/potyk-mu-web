@@ -6,6 +6,11 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  --player-text: #0f172a;
+  --player-text-muted: #334155;
+  --player-glass: rgba(255, 255, 255, 0.82);
+  --player-glass-strong: rgba(255, 255, 255, 0.92);
+  --player-glass-border: rgba(15, 23, 42, 0.1);
 }
 
 * {

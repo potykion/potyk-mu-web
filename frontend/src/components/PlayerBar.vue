@@ -195,11 +195,11 @@ onBeforeUnmount(() => {
   grid-template-areas: "info main actions";
   align-items: center;
   gap: 0.75rem;
-  padding: 0.4rem 1rem;
-  background: rgba(255, 255, 255, 0.12);
-  border-top: 1px solid rgba(148, 163, 184, 0.18);
-  box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.05);
-  backdrop-filter: blur(16px) saturate(1.4);
+  padding: 0.45rem 1rem;
+  background: var(--player-glass);
+  border-top: 1px solid var(--player-glass-border);
+  box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(18px) saturate(1.2);
 }
 
 .bar-info {
@@ -250,14 +250,15 @@ onBeforeUnmount(() => {
 }
 
 .bar-title {
-  font-size: 0.85rem;
-  font-weight: 650;
-  color: #0f172a;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--player-text);
 }
 
 .bar-artist {
-  font-size: 0.75rem;
-  color: #64748b;
+  font-size: 0.76rem;
+  font-weight: 550;
+  color: var(--player-text-muted);
 }
 
 .bar-main {
@@ -331,9 +332,10 @@ onBeforeUnmount(() => {
 .time {
   flex: 0 0 auto;
   min-width: 2.25rem;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
+  font-weight: 550;
   font-variant-numeric: tabular-nums;
-  color: #475569;
+  color: var(--player-text-muted);
 }
 
 .time:first-child {

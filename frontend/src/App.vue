@@ -102,6 +102,13 @@ async function onLogout(): Promise<void> {
   position: sticky;
   top: 0;
   z-index: 10;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(255, 255, 255, 0.62) 100%
+  );
+  border-bottom: 1px solid var(--player-glass-border);
+  backdrop-filter: blur(18px) saturate(1.15);
 }
 
 .app-bar {
@@ -113,10 +120,10 @@ async function onLogout(): Promise<void> {
 }
 
 .app-bar :deep(.p-menubar-item-content) {
-  border: 1px solid var(--player-accent-border, rgba(15, 23, 42, 0.18));
+  border: 1px solid var(--player-glass-border);
   border-radius: 0.65rem;
-  background: rgba(255, 255, 255, 0.24);
-  color: var(--player-accent-ink, #1e293b);
+  background: var(--player-glass);
+  color: var(--player-text);
   backdrop-filter: blur(12px);
   transition:
     background-color 0.15s ease,
@@ -125,9 +132,9 @@ async function onLogout(): Promise<void> {
 }
 
 .app-bar :deep(.p-menubar-item-content:hover) {
-  border-color: var(--player-accent, rgba(15, 23, 42, 0.32));
-  background: var(--player-accent-soft, rgba(255, 255, 255, 0.45));
-  color: var(--player-accent-ink-hover, #0f172a);
+  border-color: var(--player-accent-border, rgba(15, 23, 42, 0.22));
+  background: var(--player-glass-strong);
+  color: var(--player-text);
 }
 
 .app-bar :deep(.p-menubar-item-link) {
@@ -136,39 +143,39 @@ async function onLogout(): Promise<void> {
 
 .app-bar :deep(.p-menubar-item-active > .p-menubar-item-content) {
   border-color: var(--player-accent, rgba(15, 23, 42, 0.55));
-  background: var(--player-accent, rgba(15, 23, 42, 0.68));
+  background: var(--player-accent, #3b82f6);
   color: var(--player-on-accent, #f8fafc);
   font-weight: 600;
   box-shadow: 0 4px 14px var(--player-accent-border, rgba(15, 23, 42, 0.18));
 }
 
 .app-bar :deep(.p-menubar-item-active > .p-menubar-item-content:hover) {
-  border-color: var(--player-accent-hover, rgba(15, 23, 42, 0.7));
-  background: var(--player-accent-hover, rgba(15, 23, 42, 0.8));
+  border-color: var(--player-accent-hover, #2563eb);
+  background: var(--player-accent-hover, #2563eb);
   color: var(--player-on-accent, #ffffff);
 }
 
 .app-bar :deep(.p-menubar-button) {
   position: relative;
   order: -1;
-  border: 1px solid var(--player-accent-border, rgba(15, 23, 42, 0.18));
+  border: 1px solid var(--player-glass-border);
   border-radius: 0.65rem;
-  background: rgba(255, 255, 255, 0.24);
-  color: var(--player-accent-ink, #1e293b);
+  background: var(--player-glass);
+  color: var(--player-text);
   backdrop-filter: blur(12px);
 }
 
 .app-bar :deep(.p-menubar-button:hover) {
-  border-color: var(--player-accent, rgba(15, 23, 42, 0.32));
-  background: var(--player-accent-soft, rgba(255, 255, 255, 0.45));
-  color: var(--player-accent-ink-hover, #0f172a);
+  border-color: var(--player-accent-border, rgba(15, 23, 42, 0.22));
+  background: var(--player-glass-strong);
+  color: var(--player-text);
 }
 
 .bar-end :deep(.p-button) {
-  border: 1px solid var(--player-accent-border, rgba(15, 23, 42, 0.18));
+  border: 1px solid var(--player-glass-border);
   border-radius: 0.65rem;
-  background: rgba(255, 255, 255, 0.24);
-  color: var(--player-accent-ink, #1e293b);
+  background: var(--player-glass);
+  color: var(--player-text);
   backdrop-filter: blur(12px);
   transition:
     background-color 0.15s ease,
@@ -177,9 +184,9 @@ async function onLogout(): Promise<void> {
 }
 
 .bar-end :deep(.p-button:hover) {
-  border-color: var(--player-accent, rgba(15, 23, 42, 0.32));
-  background: var(--player-accent-soft, rgba(255, 255, 255, 0.45));
-  color: var(--player-accent-ink-hover, #0f172a);
+  border-color: var(--player-accent-border, rgba(15, 23, 42, 0.22));
+  background: var(--player-glass-strong);
+  color: var(--player-text);
 }
 
 .bar-end :deep(.p-button .p-button-icon) {
@@ -188,16 +195,12 @@ async function onLogout(): Promise<void> {
 
 .brand {
   margin-right: 0.75rem;
-  color: #0f172a;
+  color: var(--player-text);
   font-weight: 800;
   font-size: 1.1rem;
   letter-spacing: 0.02em;
   text-decoration: none;
   white-space: nowrap;
-  text-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.95),
-    0 0 8px rgba(255, 255, 255, 0.85),
-    0 0 20px rgba(255, 255, 255, 0.6);
 }
 
 .bar-end {

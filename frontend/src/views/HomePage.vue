@@ -47,39 +47,41 @@ async function onNext(): Promise<void> {
     <Message v-if="error" severity="error" :closable="false" class="error">{{ error }}</Message>
 
     <section class="player">
-      <div class="cover-wrap">
-        <div class="cover" :class="{ 'cover-loading': loading }" @click="onCoverClick">
-          <img v-if="coverUrl" :src="coverUrl" alt="Обложка трека" class="cover-image" />
-          <i v-else class="pi pi-image cover-placeholder" aria-hidden="true"></i>
-          <div class="cover-overlay">
-            <Button
-              icon="pi pi-step-backward"
-              severity="secondary"
-              rounded
-              aria-label="Предыдущий трек"
-              class="cover-control cover-skip"
-              :disabled="!canSkipPrevious"
-              @click.stop="onPrevious"
-            />
-            <Button
-              :icon="playIcon"
-              :loading="loading"
-              :aria-label="playLabel"
-              rounded
-              class="cover-control cover-play"
-              @click.stop="onToggle"
-            />
-            <Button
-              icon="pi pi-step-forward"
-              severity="secondary"
-              rounded
-              aria-label="Следующий трек"
-              class="cover-control cover-skip"
-              :disabled="loading"
-              @click.stop="onNext"
-            />
+      <div class="cover-row">
+        <button
+          type="button"
+          class="skip-zone"
+          aria-label="Предыдущий трек"
+          :disabled="!canSkipPrevious"
+          @click="onPrevious"
+        >
+          <i class="pi pi-chevron-left" aria-hidden="true"></i>
+        </button>
+        <div class="cover-wrap">
+          <div class="cover" :class="{ 'cover-loading': loading }" @click="onCoverClick">
+            <img v-if="coverUrl" :src="coverUrl" alt="Обложка трека" class="cover-image" />
+            <i v-else class="pi pi-image cover-placeholder" aria-hidden="true"></i>
+            <div class="cover-overlay">
+              <Button
+                :icon="playIcon"
+                :loading="loading"
+                :aria-label="playLabel"
+                rounded
+                class="cover-control cover-play"
+                @click.stop="onToggle"
+              />
+            </div>
           </div>
         </div>
+        <button
+          type="button"
+          class="skip-zone"
+          aria-label="Следующий трек"
+          :disabled="loading"
+          @click="onNext"
+        >
+          <i class="pi pi-chevron-right" aria-hidden="true"></i>
+        </button>
       </div>
 
       <div v-if="track" class="meta">
@@ -93,7 +95,7 @@ async function onNext(): Promise<void> {
 <style scoped>
 .page {
   min-height: calc(100vh - 4rem);
-  padding: 1.5rem 1.5rem 8rem;
+  padding: 1.5rem 0.5rem 8rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -114,11 +116,13 @@ async function onNext(): Promise<void> {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(248, 250, 252, 0.3) 0%,
-    rgba(248, 250, 252, 0.55) 100%
-  );
+  background:
+    radial-gradient(
+      ellipse at 50% 42%,
+      rgba(248, 250, 252, 0.42) 0%,
+      rgba(248, 250, 252, 0.62) 52%,
+      rgba(248, 250, 252, 0.78) 100%
+    );
 }
 
 .backdrop-image {
@@ -126,8 +130,8 @@ async function onNext(): Promise<void> {
   height: 100%;
   object-fit: cover;
   transform: scale(1.35);
-  filter: blur(70px) saturate(1.5);
-  opacity: 0.95;
+  filter: blur(70px) saturate(1.28);
+  opacity: 0.9;
 }
 
 .backdrop-fade-enter-active,
@@ -149,11 +153,68 @@ async function onNext(): Promise<void> {
   flex-direction: column;
   align-items: center;
   gap: 0.9rem;
-  width: min(46rem, 100%);
+  width: 100%;
+}
+
+.cover-row {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 1fr) auto minmax(4.5rem, 1fr);
+  align-items: stretch;
+  width: 100%;
 }
 
 .cover-wrap {
-  width: min(30rem, 58vh, 100%);
+  align-self: center;
+  width: min(36rem, 64vh, calc(100vw - 10rem));
+}
+
+.skip-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: min(36rem, 64vh);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--player-text);
+  cursor: pointer;
+}
+
+.skip-zone i {
+  font-size: 3.4rem;
+  opacity: 0.62;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+.skip-zone:hover:not(:disabled) i,
+.skip-zone:focus-visible i {
+  opacity: 1;
+}
+
+.skip-zone:hover:not(:disabled) .pi-chevron-left,
+.skip-zone:focus-visible .pi-chevron-left {
+  transform: translateX(-0.2rem);
+}
+
+.skip-zone:hover:not(:disabled) .pi-chevron-right,
+.skip-zone:focus-visible .pi-chevron-right {
+  transform: translateX(0.2rem);
+}
+
+.skip-zone:focus-visible {
+  outline: 3px solid var(--player-accent, #3b82f6);
+  outline-offset: -3px;
+}
+
+.skip-zone:disabled {
+  cursor: default;
+}
+
+.skip-zone:disabled i {
+  opacity: 0.28;
 }
 
 .cover {
@@ -193,7 +254,7 @@ async function onNext(): Promise<void> {
 }
 
 .cover-placeholder {
-  font-size: 4rem;
+  font-size: 5rem;
   color: #94a3b8;
 }
 
@@ -203,7 +264,6 @@ async function onNext(): Promise<void> {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
   background: rgba(15, 23, 42, 0.35);
   backdrop-filter: blur(2px);
   opacity: 0;
@@ -222,29 +282,8 @@ async function onNext(): Promise<void> {
   padding: 0;
 }
 
-.cover-skip {
-  --p-button-icon-only-width: 3.5rem;
-  --p-button-secondary-background: rgba(255, 255, 255, 0.18);
-  --p-button-secondary-hover-background: rgba(255, 255, 255, 0.3);
-  --p-button-secondary-active-background: rgba(255, 255, 255, 0.4);
-  --p-button-secondary-border-color: transparent;
-  --p-button-secondary-hover-border-color: transparent;
-  --p-button-secondary-active-border-color: transparent;
-  --p-button-secondary-color: #ffffff;
-  --p-button-secondary-hover-color: #ffffff;
-  --p-button-secondary-active-color: #ffffff;
-  width: 3.5rem;
-  height: 3.5rem;
-  box-shadow: none;
-  backdrop-filter: blur(8px);
-}
-
-.cover-skip :deep(.p-button-icon) {
-  font-size: 1.4rem;
-}
-
 .cover-play {
-  --p-button-icon-only-width: 4.5rem;
+  --p-button-icon-only-width: 5.6rem;
   --p-button-primary-background: var(--player-accent, #3b82f6);
   --p-button-primary-hover-background: var(--player-accent-hover, #2563eb);
   --p-button-primary-active-background: var(--player-accent-active, #1d4ed8);
@@ -254,13 +293,13 @@ async function onNext(): Promise<void> {
   --p-button-primary-color: var(--player-on-accent, #ffffff);
   --p-button-primary-hover-color: var(--player-on-accent, #ffffff);
   --p-button-primary-active-color: var(--player-on-accent, #ffffff);
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 5.6rem;
+  height: 5.6rem;
   box-shadow: 0 6px 20px var(--player-accent-border, rgba(15, 23, 42, 0.28));
 }
 
 .cover-play :deep(.p-button-icon) {
-  font-size: 1.6rem;
+  font-size: 2rem;
 }
 
 @media (hover: none) {
@@ -275,38 +314,55 @@ async function onNext(): Promise<void> {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.2rem;
+  min-width: min(18rem, 100%);
+  padding: 0.7rem 1.2rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 1rem;
+  background: var(--player-glass);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
   text-align: center;
+  backdrop-filter: blur(16px) saturate(1.1);
 }
 
 .title {
-  font-size: 1.05rem;
-  font-weight: 650;
+  color: var(--player-text);
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 .artist {
-  color: #475569;
+  color: var(--player-text-muted);
+  font-size: 0.95rem;
+  font-weight: 550;
 }
 
 @media (max-width: 520px) {
-  .cover-overlay {
-    gap: 0.65rem;
+  .cover-row {
+    grid-template-columns: minmax(3.2rem, 1fr) auto minmax(3.2rem, 1fr);
   }
 
-  .cover-skip {
-    --p-button-icon-only-width: 2.8rem;
-    width: 2.8rem;
-    height: 2.8rem;
+  .cover-wrap {
+    width: min(36rem, 58vh, calc(100vw - 7.2rem));
+  }
+
+  .skip-zone {
+    min-height: min(36rem, 58vh);
+  }
+
+  .skip-zone i {
+    font-size: 2.2rem;
   }
 
   .cover-play {
-    --p-button-icon-only-width: 3.6rem;
-    width: 3.6rem;
-    height: 3.6rem;
+    --p-button-icon-only-width: 4.2rem;
+    width: 4.2rem;
+    height: 4.2rem;
   }
 
   .cover-play :deep(.p-button-icon) {
-    font-size: 1.3rem;
+    font-size: 1.5rem;
   }
 }
 </style>

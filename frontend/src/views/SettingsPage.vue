@@ -66,12 +66,13 @@ async function onSave(): Promise<void> {
 
 h1 {
   margin: 0;
+  color: var(--player-text);
   font-size: 1.6rem;
 }
 
 .lead {
   margin: 0;
-  color: #475569;
+  color: var(--player-text-muted);
 }
 
 .form {
@@ -80,8 +81,10 @@ h1 {
   align-items: flex-start;
   gap: 0.85rem;
   padding: 1.25rem;
-  border: 1px solid #e2e8f0;
-  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--player-glass-border);
+  border-radius: 1rem;
+  background: var(--player-glass-strong);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
 }
 
 .field {
@@ -89,6 +92,7 @@ h1 {
   flex-direction: column;
   gap: 0.35rem;
   width: 100%;
+  color: var(--player-text);
 }
 
 .w-full {

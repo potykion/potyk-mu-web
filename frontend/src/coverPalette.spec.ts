@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paletteFromPixels } from "./coverPalette";
+import { NEUTRAL_COVER_PALETTE, paletteFromPixels } from "./coverPalette";
 
 type Rgba = [number, number, number, number];
 
@@ -28,9 +28,25 @@ function luminance(hex: string): number {
 }
 
 describe("paletteFromPixels", () => {
-  it("returns null when there are no chromatic pixels", () => {
-    expect(paletteFromPixels(pixels([[128, 128, 128, 255]]))).toBeNull();
+  it("returns null when there are no opaque pixels", () => {
     expect(paletteFromPixels(pixels([]))).toBeNull();
+    expect(paletteFromPixels(pixels([[128, 128, 128, 0]]))).toBeNull();
+  });
+
+  it("uses a neutral gray palette for black-and-white covers", () => {
+    expect(paletteFromPixels(pixels([[128, 128, 128, 255]]))).toEqual(NEUTRAL_COVER_PALETTE);
+    expect(
+      paletteFromPixels(
+        pixels([
+          ...Array.from({ length: 20 }, () => [80, 80, 80, 255] as Rgba),
+          [30, 120, 220, 255],
+        ]),
+      ),
+    ).toEqual(NEUTRAL_COVER_PALETTE);
+
+    const [r, g, b] = hexToRgb(NEUTRAL_COVER_PALETTE.accent);
+    expect(r).toBe(g);
+    expect(g).toBe(b);
   });
 
   it("ignores transparent and gray pixels when picking the accent", () => {
