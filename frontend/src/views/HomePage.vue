@@ -12,7 +12,7 @@ const { track, coverUrl, loading, error } = storeToRefs(player);
 const { accentStyle } = useCoverPalette();
 
 const playback = usePlayerPlayback();
-const { playLabel, artistLabel } = playback;
+const { playLabel, playIcon, artistLabel } = playback;
 
 const canSkipPrevious = computed(() => Boolean(track.value) && !loading.value);
 
@@ -40,35 +40,39 @@ async function onNext(): Promise<void> {
     <Message v-if="error" severity="error" :closable="false" class="error">{{ error }}</Message>
 
     <section class="player">
-      <div class="cover-row">
-        <Button
-          icon="pi pi-step-backward"
-          severity="secondary"
-          rounded
-          aria-label="Предыдущий трек"
-          class="main-skip-btn"
-          :disabled="!canSkipPrevious"
-          @click="onPrevious"
-        />
-        <button
-          type="button"
-          class="cover"
-          :aria-label="playLabel"
-          :disabled="loading"
-          @click="onToggle"
-        >
+      <div class="cover-wrap">
+        <div class="cover">
           <img v-if="coverUrl" :src="coverUrl" alt="Обложка трека" class="cover-image" />
           <i v-else class="pi pi-image cover-placeholder" aria-hidden="true"></i>
-        </button>
-        <Button
-          icon="pi pi-step-forward"
-          severity="secondary"
-          rounded
-          aria-label="Следующий трек"
-          class="main-skip-btn"
-          :disabled="loading"
-          @click="onNext"
-        />
+          <div class="cover-overlay">
+            <Button
+              icon="pi pi-step-backward"
+              severity="secondary"
+              rounded
+              aria-label="Предыдущий трек"
+              class="cover-control cover-skip"
+              :disabled="!canSkipPrevious"
+              @click="onPrevious"
+            />
+            <Button
+              :icon="playIcon"
+              :loading="loading"
+              :aria-label="playLabel"
+              rounded
+              class="cover-control cover-play"
+              @click="onToggle"
+            />
+            <Button
+              icon="pi pi-step-forward"
+              severity="secondary"
+              rounded
+              aria-label="Следующий трек"
+              class="cover-control cover-skip"
+              :disabled="loading"
+              @click="onNext"
+            />
+          </div>
+        </div>
       </div>
 
       <div v-if="track" class="meta">
@@ -141,44 +145,32 @@ async function onNext(): Promise<void> {
   width: min(46rem, 100%);
 }
 
-.cover-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
-  width: 100%;
+.cover-wrap {
+  width: min(30rem, 58vh, 100%);
 }
 
 .cover {
   position: relative;
-  flex: 0 1 auto;
-  width: min(30rem, 58vh, calc(100% - 14rem));
+  width: 100%;
   aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 0;
-  border: none;
   border-radius: 1.25rem;
   background: #e2e8f0;
   box-shadow: 0 14px 40px rgba(15, 23, 42, 0.22);
-  cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.cover:hover:not(:disabled) {
+.cover-wrap:hover .cover {
   transform: scale(1.02);
   box-shadow: 0 18px 48px rgba(15, 23, 42, 0.28);
 }
 
-.cover:focus-visible {
+.cover:focus-within {
   outline: 3px solid var(--player-accent, #3b82f6);
   outline-offset: 3px;
-}
-
-.cover:disabled {
-  cursor: default;
 }
 
 .cover-image {
@@ -193,26 +185,78 @@ async function onNext(): Promise<void> {
   color: #94a3b8;
 }
 
-.main-skip-btn {
-  --p-button-icon-only-width: 5.5rem;
-  --p-button-secondary-background: transparent;
-  --p-button-secondary-hover-background: var(--player-accent-soft, rgba(15, 23, 42, 0.06));
-  --p-button-secondary-active-background: var(--player-accent-soft, rgba(15, 23, 42, 0.12));
+.cover-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: rgba(15, 23, 42, 0.35);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.cover-wrap:hover .cover-overlay,
+.cover-wrap:focus-within .cover-overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cover-control {
+  flex: 0 0 auto;
+  padding: 0;
+}
+
+.cover-skip {
+  --p-button-icon-only-width: 3.5rem;
+  --p-button-secondary-background: rgba(255, 255, 255, 0.18);
+  --p-button-secondary-hover-background: rgba(255, 255, 255, 0.3);
+  --p-button-secondary-active-background: rgba(255, 255, 255, 0.4);
   --p-button-secondary-border-color: transparent;
   --p-button-secondary-hover-border-color: transparent;
   --p-button-secondary-active-border-color: transparent;
-  --p-button-secondary-color: var(--player-accent, #334155);
-  --p-button-secondary-hover-color: var(--player-accent-hover, #0f172a);
-  --p-button-secondary-active-color: var(--player-accent-active, #0f172a);
-  flex: 0 0 auto;
-  width: 5.5rem;
-  height: 5.5rem;
-  padding: 0;
+  --p-button-secondary-color: #ffffff;
+  --p-button-secondary-hover-color: #ffffff;
+  --p-button-secondary-active-color: #ffffff;
+  width: 3.5rem;
+  height: 3.5rem;
   box-shadow: none;
+  backdrop-filter: blur(8px);
 }
 
-.main-skip-btn :deep(.p-button-icon) {
-  font-size: 2rem;
+.cover-skip :deep(.p-button-icon) {
+  font-size: 1.4rem;
+}
+
+.cover-play {
+  --p-button-icon-only-width: 4.5rem;
+  --p-button-primary-background: var(--player-accent, #3b82f6);
+  --p-button-primary-hover-background: var(--player-accent-hover, #2563eb);
+  --p-button-primary-active-background: var(--player-accent-active, #1d4ed8);
+  --p-button-primary-border-color: var(--player-accent, #3b82f6);
+  --p-button-primary-hover-border-color: var(--player-accent-hover, #2563eb);
+  --p-button-primary-active-border-color: var(--player-accent-active, #1d4ed8);
+  --p-button-primary-color: var(--player-on-accent, #ffffff);
+  --p-button-primary-hover-color: var(--player-on-accent, #ffffff);
+  --p-button-primary-active-color: var(--player-on-accent, #ffffff);
+  width: 4.5rem;
+  height: 4.5rem;
+  box-shadow: 0 6px 20px var(--player-accent-border, rgba(15, 23, 42, 0.28));
+}
+
+.cover-play :deep(.p-button-icon) {
+  font-size: 1.6rem;
+}
+
+@media (hover: none) {
+  .cover-overlay {
+    opacity: 1;
+    pointer-events: auto;
+    background: rgba(15, 23, 42, 0.18);
+  }
 }
 
 .meta {
@@ -233,22 +277,24 @@ async function onNext(): Promise<void> {
 }
 
 @media (max-width: 520px) {
-  .cover-row {
-    gap: 0.75rem;
+  .cover-overlay {
+    gap: 0.65rem;
   }
 
-  .cover {
-    width: min(30rem, 58vh, calc(100% - 9rem));
+  .cover-skip {
+    --p-button-icon-only-width: 2.8rem;
+    width: 2.8rem;
+    height: 2.8rem;
   }
 
-  .main-skip-btn {
-    --p-button-icon-only-width: 3.5rem;
-    width: 3.5rem;
-    height: 3.5rem;
+  .cover-play {
+    --p-button-icon-only-width: 3.6rem;
+    width: 3.6rem;
+    height: 3.6rem;
   }
 
-  .main-skip-btn :deep(.p-button-icon) {
-    font-size: 1.4rem;
+  .cover-play :deep(.p-button-icon) {
+    font-size: 1.3rem;
   }
 }
 </style>
