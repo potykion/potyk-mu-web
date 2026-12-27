@@ -193,12 +193,12 @@ async function onNext(): Promise<void> {
 
 .main-skip-btn {
   --p-button-icon-only-width: 4rem;
-  --p-button-secondary-background: #ffffff;
-  --p-button-secondary-hover-background: #f8fafc;
-  --p-button-secondary-active-background: #e2e8f0;
-  --p-button-secondary-border-color: #94a3b8;
-  --p-button-secondary-hover-border-color: #64748b;
-  --p-button-secondary-active-border-color: #64748b;
+  --p-button-secondary-background: transparent;
+  --p-button-secondary-hover-background: rgba(15, 23, 42, 0.06);
+  --p-button-secondary-active-background: rgba(15, 23, 42, 0.12);
+  --p-button-secondary-border-color: transparent;
+  --p-button-secondary-hover-border-color: transparent;
+  --p-button-secondary-active-border-color: transparent;
   --p-button-secondary-color: #334155;
   --p-button-secondary-hover-color: #0f172a;
   --p-button-secondary-active-color: #0f172a;
@@ -206,7 +206,7 @@ async function onNext(): Promise<void> {
   width: 4rem;
   height: 4rem;
   padding: 0;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+  box-shadow: none;
 }
 
 .main-skip-btn :deep(.p-button-icon) {
