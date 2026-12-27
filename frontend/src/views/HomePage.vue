@@ -20,6 +20,13 @@ async function onToggle(): Promise<void> {
   await playback.toggle();
 }
 
+function onCoverClick(): void {
+  if (loading.value) {
+    return;
+  }
+  void onToggle();
+}
+
 async function onPrevious(): Promise<void> {
   await playback.previous();
 }
@@ -41,7 +48,7 @@ async function onNext(): Promise<void> {
 
     <section class="player">
       <div class="cover-wrap">
-        <div class="cover">
+        <div class="cover" :class="{ 'cover-loading': loading }" @click="onCoverClick">
           <img v-if="coverUrl" :src="coverUrl" alt="Обложка трека" class="cover-image" />
           <i v-else class="pi pi-image cover-placeholder" aria-hidden="true"></i>
           <div class="cover-overlay">
@@ -52,7 +59,7 @@ async function onNext(): Promise<void> {
               aria-label="Предыдущий трек"
               class="cover-control cover-skip"
               :disabled="!canSkipPrevious"
-              @click="onPrevious"
+              @click.stop="onPrevious"
             />
             <Button
               :icon="playIcon"
@@ -60,7 +67,7 @@ async function onNext(): Promise<void> {
               :aria-label="playLabel"
               rounded
               class="cover-control cover-play"
-              @click="onToggle"
+              @click.stop="onToggle"
             />
             <Button
               icon="pi pi-step-forward"
@@ -69,7 +76,7 @@ async function onNext(): Promise<void> {
               aria-label="Следующий трек"
               class="cover-control cover-skip"
               :disabled="loading"
-              @click="onNext"
+              @click.stop="onNext"
             />
           </div>
         </div>
@@ -160,7 +167,12 @@ async function onNext(): Promise<void> {
   border-radius: 1.25rem;
   background: #e2e8f0;
   box-shadow: 0 14px 40px rgba(15, 23, 42, 0.22);
+  cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cover-loading {
+  cursor: default;
 }
 
 .cover-wrap:hover .cover {
