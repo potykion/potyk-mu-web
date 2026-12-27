@@ -39,11 +39,12 @@ async function onNext(): Promise<void> {
 
 <template>
   <main class="page" :style="accentStyle">
-    <Transition name="backdrop-fade">
-      <div v-if="coverUrl" :key="coverUrl" class="backdrop" aria-hidden="true">
-        <img :src="coverUrl" alt="" class="backdrop-image" />
-      </div>
-    </Transition>
+    <div class="backdrop" aria-hidden="true">
+      <Transition name="backdrop-fade">
+        <img v-if="coverUrl" :key="coverUrl" :src="coverUrl" alt="" class="backdrop-image" />
+      </Transition>
+    </div>
+    <AudioVisualizer />
 
     <Message v-if="error" severity="error" :closable="false" class="error">{{ error }}</Message>
 
@@ -89,8 +90,6 @@ async function onNext(): Promise<void> {
         <div class="title">{{ track.title }}</div>
         <div class="artist">{{ artistLabel }}</div>
       </div>
-
-      <AudioVisualizer />
     </section>
   </main>
 </template>
@@ -129,6 +128,8 @@ async function onNext(): Promise<void> {
 }
 
 .backdrop-image {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;

@@ -50,6 +50,16 @@ export function waveformY(sample: number, height: number): number {
   return ((1 - centered) / 2) * height;
 }
 
+export function waveformYInBand(
+  sample: number,
+  height: number,
+  centerRatio: number,
+  amplitudeRatio: number,
+): number {
+  const centered = (sample - 128) / 128;
+  return height * centerRatio - centered * height * amplitudeRatio;
+}
+
 export function spectrumBarLevels(frequencyData: Uint8Array, barCount: number): number[] {
   const levels = Array.from({ length: barCount }, () => 0);
   if (barCount <= 0 || frequencyData.length === 0) {
@@ -75,20 +85,45 @@ export function decayPeaks(peaks: number[], levels: number[], falloff: number): 
   return levels.map((level, index) => Math.max(level, (peaks[index] ?? 0) - falloff));
 }
 
-function fillVisualizerBackground(
+function clearCanvas(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+  ctx.clearRect(0, 0, width, height);
+}
+
+function drawWavePath(
   ctx: CanvasRenderingContext2D,
+  samples: Uint8Array,
   width: number,
   height: number,
+  color: string,
+  centerRatio: number,
+  amplitudeRatio: number,
+  alpha: number,
+  shift: number,
 ): void {
-  ctx.fillStyle = "#070b12";
-  ctx.fillRect(0, 0, width, height);
-
-  ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
-  ctx.lineWidth = 1;
+  const trigger = findTriggerIndex(samples);
+  const visible = Math.min(samples.length - trigger, Math.floor(samples.length * 0.72));
+  const sampleCount = Math.max(2, visible);
+  ctx.save();
+  ctx.globalAlpha = alpha;
   ctx.beginPath();
-  ctx.moveTo(0, height / 2);
-  ctx.lineTo(width, height / 2);
+  for (let index = 0; index < sampleCount; index += 1) {
+    const sampleIndex = trigger + ((index + shift) % sampleCount);
+    const x = (index / (sampleCount - 1)) * width;
+    const y = waveformYInBand(samples[sampleIndex] ?? 128, height, centerRatio, amplitudeRatio);
+    if (index === 0) {
+      ctx.moveTo(x, y);
+    } else {
+      ctx.lineTo(x, y);
+    }
+  }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(2.4, height * 0.006);
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.shadowColor = color;
+  ctx.shadowBlur = Math.max(16, height * 0.03);
   ctx.stroke();
+  ctx.restore();
 }
 
 export function drawOscilloscope(
@@ -98,33 +133,13 @@ export function drawOscilloscope(
   height: number,
   color: string,
 ): void {
-  fillVisualizerBackground(ctx, width, height);
+  clearCanvas(ctx, width, height);
   if (width <= 0 || height <= 0 || samples.length === 0) {
     return;
   }
 
-  const trigger = findTriggerIndex(samples);
-  const visible = Math.min(samples.length - trigger, Math.floor(samples.length * 0.7));
-  const sampleCount = Math.max(2, visible);
-  ctx.save();
-  ctx.beginPath();
-  for (let index = 0; index < sampleCount; index += 1) {
-    const x = (index / (sampleCount - 1)) * width;
-    const y = waveformY(samples[trigger + index] ?? 128, height);
-    if (index === 0) {
-      ctx.moveTo(x, y);
-    } else {
-      ctx.lineTo(x, y);
-    }
-  }
-  ctx.strokeStyle = color;
-  ctx.lineWidth = Math.max(1.6, height * 0.035);
-  ctx.lineJoin = "round";
-  ctx.lineCap = "round";
-  ctx.shadowColor = color;
-  ctx.shadowBlur = 10;
-  ctx.stroke();
-  ctx.restore();
+  drawWavePath(ctx, samples, width, height, color, 0.46, 0.16, 0.28, 36);
+  drawWavePath(ctx, samples, width, height, color, 0.54, 0.22, 0.82, 0);
 }
 
 export function drawSpectrumBars(
@@ -135,29 +150,32 @@ export function drawSpectrumBars(
   height: number,
   color: string,
 ): void {
-  fillVisualizerBackground(ctx, width, height);
+  clearCanvas(ctx, width, height);
   const barCount = levels.length;
   if (width <= 0 || height <= 0 || barCount === 0) {
     return;
   }
 
-  const gap = Math.max(1, width * 0.008);
-  const barWidth = Math.max(1, (width - gap * (barCount + 1)) / barCount);
+  const gap = Math.max(2, width * 0.004);
+  const barWidth = Math.max(2, (width - gap * (barCount + 1)) / barCount);
+  const maxBarHeight = height * 0.42;
   ctx.save();
   ctx.shadowColor = color;
-  ctx.shadowBlur = 8;
+  ctx.shadowBlur = 18;
   for (let index = 0; index < barCount; index += 1) {
     const level = Math.min(Math.max(levels[index] ?? 0, 0), 1);
     const peak = Math.min(Math.max(peaks[index] ?? 0, 0), 1);
-    const barHeight = Math.max(2, level * (height - 6));
+    const barHeight = Math.max(3, level * maxBarHeight);
     const x = gap + index * (barWidth + gap);
-    const y = height - barHeight - 2;
+    const y = height - barHeight;
+    ctx.globalAlpha = 0.42;
     ctx.fillStyle = color;
     ctx.fillRect(x, y, barWidth, barHeight);
 
-    const peakY = height - Math.max(3, peak * (height - 6)) - 3;
-    ctx.fillStyle = "#f8fafc";
-    ctx.fillRect(x, peakY, barWidth, 2);
+    const peakY = height - Math.max(4, peak * maxBarHeight) - 4;
+    ctx.globalAlpha = 0.7;
+    ctx.fillStyle = color;
+    ctx.fillRect(x, peakY, barWidth, 3);
   }
   ctx.restore();
 }

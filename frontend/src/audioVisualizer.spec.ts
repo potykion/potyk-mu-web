@@ -7,6 +7,7 @@ import {
   spectrumBarLevels,
   visualizerModeLabel,
   waveformY,
+  waveformYInBand,
 } from "./audioVisualizer";
 
 describe("visualizer mode", () => {
@@ -30,6 +31,12 @@ describe("waveform helpers", () => {
     expect(waveformY(128, 100)).toBe(50);
     expect(waveformY(255, 100)).toBeLessThan(10);
     expect(waveformY(0, 100)).toBeGreaterThan(90);
+  });
+
+  it("keeps background waves inside a vertical band", () => {
+    expect(waveformYInBand(128, 200, 0.5, 0.2)).toBe(100);
+    expect(waveformYInBand(255, 200, 0.5, 0.2)).toBeGreaterThan(50);
+    expect(waveformYInBand(0, 200, 0.5, 0.2)).toBeLessThan(150);
   });
 
   it("locks the oscilloscope to a rising zero crossing", () => {

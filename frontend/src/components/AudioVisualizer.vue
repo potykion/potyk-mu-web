@@ -14,8 +14,7 @@ import {
 } from "@/audioVisualizer";
 import { usePlayerPlayback } from "@/playerPlayback";
 
-const BAR_COUNT = 28;
-const PEAK_FALLOFF = 0.018;
+const PEAK_FALLOFF = 0.016;
 
 const playback = usePlayerPlayback();
 const canvasRef = ref<HTMLCanvasElement | null>(null);
@@ -26,7 +25,11 @@ let frameId = 0;
 let resizeObserver: ResizeObserver | null = null;
 let timeDomain = new Uint8Array(0);
 let frequencyData = new Uint8Array(0);
-let peaks = Array.from({ length: BAR_COUNT }, () => 0);
+let peaks: number[] = [];
+
+function barCountForWidth(width: number): number {
+  return Math.min(72, Math.max(28, Math.round(width / 28)));
+}
 
 function canvasSize(canvas: HTMLCanvasElement): { width: number; height: number } {
   const ratio = window.devicePixelRatio || 1;
@@ -61,12 +64,16 @@ function drawFrame(): void {
   const { width, height } = canvasSize(canvas);
   const color = readVisualizerColor(canvas);
   const analyser = playback.analyser.value;
+  const barCount = barCountForWidth(width);
+  if (peaks.length !== barCount) {
+    peaks = Array.from({ length: barCount }, () => 0);
+  }
 
   if (!analyser) {
     if (mode.value === "waves") {
       drawOscilloscope(ctx, new Uint8Array(64).fill(128), width, height, color);
     } else {
-      const idle = Array.from({ length: BAR_COUNT }, () => 0);
+      const idle = Array.from({ length: barCount }, () => 0);
       peaks = decayPeaks(peaks, idle, PEAK_FALLOFF);
       drawSpectrumBars(ctx, idle, peaks, width, height, color);
     }
@@ -81,7 +88,7 @@ function drawFrame(): void {
   }
 
   analyser.getByteFrequencyData(frequencyData);
-  const levels = spectrumBarLevels(frequencyData, BAR_COUNT);
+  const levels = spectrumBarLevels(frequencyData, barCount);
   peaks = decayPeaks(peaks, levels, PEAK_FALLOFF);
   drawSpectrumBars(ctx, levels, peaks, width, height, color);
 }
@@ -130,71 +137,75 @@ onBeforeUnmount(() => {
 });
 
 watch(mode, () => {
-  peaks = Array.from({ length: BAR_COUNT }, () => 0);
+  peaks = [];
 });
 </script>
 
 <template>
-  <button
-    type="button"
-    class="visualizer"
-    :aria-label="`Визуализация: ${modeLabel}. Нажмите, чтобы переключить`"
-    :title="`${modeLabel}: нажмите, чтобы переключить`"
-    @click="cycleMode"
-  >
+  <div class="visualizer-layer">
     <canvas ref="canvasRef" class="visualizer-canvas" aria-hidden="true"></canvas>
-    <span class="visualizer-mode">{{ modeLabel }}</span>
-  </button>
+    <button
+      type="button"
+      class="visualizer-mode"
+      :aria-label="`Визуализация: ${modeLabel}. Нажмите, чтобы переключить`"
+      :title="`${modeLabel}: нажмите, чтобы переключить`"
+      @click="cycleMode"
+    >
+      {{ modeLabel }}
+    </button>
+  </div>
 </template>
 
 <style scoped>
-.visualizer {
-  position: relative;
-  display: block;
-  width: min(36rem, 64vh, calc(100vw - 10rem));
-  height: 4.6rem;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid rgba(15, 23, 42, 0.35);
-  border-radius: 0.85rem;
-  background: #070b12;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
-    0 10px 24px rgba(15, 23, 42, 0.16);
-  cursor: pointer;
-}
-
-.visualizer:focus-visible {
-  outline: 3px solid var(--player-accent, #3b82f6);
-  outline-offset: 3px;
-}
-
-.visualizer-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.visualizer-mode {
-  position: absolute;
-  top: 0.35rem;
-  right: 0.5rem;
-  padding: 0.08rem 0.38rem;
-  border-radius: 999px;
-  background: rgba(7, 11, 18, 0.72);
-  color: rgba(248, 250, 252, 0.78);
-  font-size: 0.68rem;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.visualizer-layer {
   pointer-events: none;
 }
 
+.visualizer-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.visualizer-mode {
+  position: fixed;
+  z-index: 15;
+  right: 1rem;
+  bottom: 6.2rem;
+  pointer-events: auto;
+  margin: 0;
+  padding: 0.28rem 0.7rem;
+  border: 1px solid var(--player-glass-border);
+  border-radius: 999px;
+  background: var(--player-glass);
+  color: var(--player-text-muted);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+}
+
+.visualizer-mode:hover,
+.visualizer-mode:focus-visible {
+  color: var(--player-text);
+  border-color: var(--player-accent-border, rgba(15, 23, 42, 0.22));
+}
+
+.visualizer-mode:focus-visible {
+  outline: 3px solid var(--player-accent, #3b82f6);
+  outline-offset: 2px;
+}
+
 @media (max-width: 520px) {
-  .visualizer {
-    width: min(36rem, 58vh, calc(100vw - 7.2rem));
-    height: 3.8rem;
+  .visualizer-mode {
+    right: 0.7rem;
+    bottom: 7.4rem;
   }
 }
 </style>
