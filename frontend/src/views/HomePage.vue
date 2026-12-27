@@ -8,7 +8,7 @@ import { showTrackNotification } from "@/playerNotification";
 import { usePlayerStore } from "@/stores/player";
 
 const player = usePlayerStore();
-const { track, audioUrl, loading, error, canGoPrevious } = storeToRefs(player);
+const { track, audioUrl, coverUrl, loading, deleting, error, canGoPrevious } = storeToRefs(player);
 
 const audioRef = ref<HTMLAudioElement | null>(null);
 const playing = ref(false);
@@ -36,9 +36,9 @@ watch(audioUrl, async (url) => {
 });
 
 watch(
-  [track, playing],
-  ([current, isPlaying]) => {
-    syncMediaSession(current, isPlaying);
+  [track, playing, coverUrl],
+  ([current, isPlaying, cover]) => {
+    syncMediaSession(current, isPlaying, cover);
   },
   { immediate: true },
 );
@@ -88,6 +88,20 @@ async function onNext(): Promise<void> {
     return;
   }
   await player.playNext();
+}
+
+async function onDelete(): Promise<void> {
+  const current = track.value;
+  if (!current || loading.value || deleting.value) {
+    return;
+  }
+  const confirmed = window.confirm(
+    `Удалить файл «${current.filename}» с диска? Это действие нельзя отменить.`,
+  );
+  if (!confirmed) {
+    return;
+  }
+  await player.deleteCurrentTrack();
 }
 
 function onPlay(): void {
@@ -144,7 +158,11 @@ function onKeydown(event: KeyboardEvent): void {
   void onKeyboardPlayPause();
 }
 
-function syncMediaSession(current: typeof track.value, isPlaying: boolean): void {
+function syncMediaSession(
+  current: typeof track.value,
+  isPlaying: boolean,
+  cover: string | null,
+): void {
   if (!("mediaSession" in navigator)) {
     return;
   }
@@ -157,6 +175,7 @@ function syncMediaSession(current: typeof track.value, isPlaying: boolean): void
   session.metadata = new MediaMetadata({
     title: current.title,
     artist: current.artist?.trim() || "Неизвестный исполнитель",
+    artwork: cover ? [{ src: cover }] : [],
   });
   session.playbackState = isPlaying ? "playing" : "paused";
 }
@@ -211,6 +230,11 @@ onBeforeUnmount(() => {
     <Message v-if="error" severity="error" :closable="false" class="error">{{ error }}</Message>
 
     <section class="player">
+      <div class="cover">
+        <img v-if="coverUrl" :src="coverUrl" alt="Обложка трека" class="cover-image" />
+        <i v-else class="pi pi-image cover-placeholder" aria-hidden="true"></i>
+      </div>
+
       <div class="controls">
         <Button
           icon="pi pi-step-backward"
@@ -244,6 +268,19 @@ onBeforeUnmount(() => {
         <div class="title">{{ track.title }}</div>
         <div class="artist">{{ artistLabel }}</div>
       </div>
+
+      <Button
+        v-if="track"
+        label="Удалить трек"
+        icon="pi pi-trash"
+        severity="danger"
+        outlined
+        size="small"
+        aria-label="Удалить трек"
+        :loading="deleting"
+        :disabled="loading || deleting"
+        @click="onDelete"
+      />
 
       <audio
         v-if="audioUrl"
@@ -280,6 +317,30 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 1.25rem;
   width: min(28rem, 100%);
+}
+
+.cover {
+  width: min(20rem, 100%);
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #e2e8f0;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+}
+
+.cover-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover-placeholder {
+  font-size: 4rem;
+  color: #94a3b8;
 }
 
 .controls {

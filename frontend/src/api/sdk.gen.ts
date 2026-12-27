@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AuthMeData, AuthMeResponses, GetSettingsData, GetSettingsResponses, HealthData, HealthResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, RandomTrackData, RandomTrackResponses, StreamTrackData, StreamTrackErrors, StreamTrackResponses, UpdateSettingsData, UpdateSettingsErrors, UpdateSettingsResponses } from './types.gen';
+import type { AuthMeData, AuthMeResponses, DeleteTrackData, DeleteTrackErrors, DeleteTrackResponses, GetSettingsData, GetSettingsResponses, HealthData, HealthResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, RandomTrackData, RandomTrackResponses, StreamTrackData, StreamTrackErrors, StreamTrackResponses, TrackCoverData, TrackCoverErrors, TrackCoverResponses, UpdateSettingsData, UpdateSettingsErrors, UpdateSettingsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -90,5 +90,23 @@ export const randomTrack = <ThrowOnError extends boolean = false>(options?: Opti
 export const streamTrack = <ThrowOnError extends boolean = false>(options: Options<StreamTrackData, ThrowOnError>): RequestResult<StreamTrackResponses, StreamTrackErrors, ThrowOnError> => (options.client ?? client).get<StreamTrackResponses, StreamTrackErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/player/tracks/{track_id}/audio',
+    ...options
+});
+
+/**
+ * Track Cover
+ */
+export const trackCover = <ThrowOnError extends boolean = false>(options: Options<TrackCoverData, ThrowOnError>): RequestResult<TrackCoverResponses, TrackCoverErrors, ThrowOnError> => (options.client ?? client).get<TrackCoverResponses, TrackCoverErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/player/tracks/{track_id}/cover',
+    ...options
+});
+
+/**
+ * Delete Track Endpoint
+ */
+export const deleteTrack = <ThrowOnError extends boolean = false>(options: Options<DeleteTrackData, ThrowOnError>): RequestResult<DeleteTrackResponses, DeleteTrackErrors, ThrowOnError> => (options.client ?? client).delete<DeleteTrackResponses, DeleteTrackErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/player/tracks/{track_id}',
     ...options
 });

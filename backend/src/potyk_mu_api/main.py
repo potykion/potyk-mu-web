@@ -2,7 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
@@ -12,6 +12,8 @@ from potyk_mu_api.config import settings
 from potyk_mu_api.db import get_db, run_migrations
 from potyk_mu_api.library import (
     LibraryError,
+    delete_track,
+    get_track_cover,
     get_track_file,
     pick_random_track,
     read_settings,
@@ -91,6 +93,39 @@ def stream_track(
         filename=path.name,
         content_disposition_type="inline",
     )
+
+
+@api.get(
+    "/api/player/tracks/{track_id}/cover",
+    operation_id="track_cover",
+    response_class=Response,
+    responses={200: {"content": {"image/*": {}}}},
+)
+def track_cover(
+    track_id: str,
+    db: Annotated[Session, Depends(get_db)],
+) -> Response:
+    try:
+        data, media_type = get_track_cover(db, track_id=track_id)
+    except LibraryError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+    return Response(content=data, media_type=media_type)
+
+
+@api.delete(
+    "/api/player/tracks/{track_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    operation_id="delete_track",
+)
+def delete_track_endpoint(
+    track_id: str,
+    db: Annotated[Session, Depends(get_db)],
+) -> Response:
+    try:
+        delete_track(db, track_id=track_id)
+    except LibraryError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 app.include_router(api)

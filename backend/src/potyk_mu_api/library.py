@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import base64
+import binascii
 import hashlib
 import os
 import secrets
@@ -7,6 +9,8 @@ from pathlib import Path
 
 from mutagen import File as MutagenFile
 from mutagen import MutagenError
+from mutagen.flac import Picture
+from mutagen.mp4 import MP4Cover
 from sqlalchemy.orm import Session
 
 from potyk_mu_api.app_setting_model import AppSetting
@@ -36,6 +40,21 @@ MEDIA_TYPES = {
     ".wav": "audio/wav",
     ".webm": "audio/webm",
 }
+
+COVER_FILENAMES = (
+    "cover.jpg",
+    "cover.jpeg",
+    "cover.png",
+    "cover.webp",
+    "folder.jpg",
+    "folder.jpeg",
+    "folder.png",
+    "folder.webp",
+    "front.jpg",
+    "front.jpeg",
+    "front.png",
+    "front.webp",
+)
 
 
 class LibraryError(Exception):
@@ -163,6 +182,110 @@ def read_track_tags(path: Path) -> tuple[str, str | None]:
     return title, artist
 
 
+def _cover_media_type(data: bytes, declared: str | None) -> str:
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    if data[:6] in (b"GIF87a", b"GIF89a"):
+        return "image/gif"
+    if declared:
+        normalized = declared.strip().lower()
+        if normalized == "image/jpg":
+            return "image/jpeg"
+        if normalized.startswith("image/"):
+            return normalized
+    return "application/octet-stream"
+
+
+def _embedded_cover(path: Path) -> tuple[bytes, str] | None:
+    try:
+        audio = MutagenFile(path)
+    except MutagenError, OSError, ValueError:
+        return None
+    if audio is None:
+        return None
+
+    pictures = getattr(audio, "pictures", None)
+    if isinstance(pictures, list):
+        for picture in pictures:
+            data = getattr(picture, "data", None)
+            if isinstance(data, bytes) and data:
+                mime = getattr(picture, "mime", None)
+                return data, _cover_media_type(data, mime if isinstance(mime, str) else None)
+
+    tags = getattr(audio, "tags", None)
+    if tags is None:
+        return None
+
+    getall = getattr(tags, "getall", None)
+    if callable(getall):
+        try:
+            apics = list(getall("APIC"))
+        except KeyError:
+            apics = []
+        if apics:
+            # Сначала лицевая обложка (ID3 type 3), затем остальные.
+            apics.sort(key=lambda item: 0 if getattr(item, "type", None) == 3 else 1)
+            for apic in apics:
+                data = getattr(apic, "data", None)
+                if isinstance(data, bytes) and data:
+                    mime = getattr(apic, "mime", None)
+                    return data, _cover_media_type(data, mime if isinstance(mime, str) else None)
+
+    getter = getattr(tags, "get", None)
+    if callable(getter):
+        covr = getter("covr")
+        if isinstance(covr, list):
+            for cover in covr:
+                data = bytes(cover) if isinstance(cover, bytes | bytearray | memoryview) else b""
+                if not data:
+                    continue
+                image_format = getattr(cover, "imageformat", None)
+                declared = None
+                if image_format == MP4Cover.FORMAT_PNG:
+                    declared = "image/png"
+                elif image_format == MP4Cover.FORMAT_JPEG:
+                    declared = "image/jpeg"
+                return data, _cover_media_type(data, declared)
+
+        raw = getter("metadata_block_picture")
+        if isinstance(raw, list) and raw:
+            raw = raw[0]
+        if isinstance(raw, str):
+            try:
+                picture = Picture(base64.b64decode(raw))  # type: ignore[no-untyped-call]
+            except ValueError, binascii.Error:
+                return None
+            data = bytes(picture.data)
+            if data:
+                return data, _cover_media_type(data, picture.mime or None)
+
+    return None
+
+
+def _folder_cover(path: Path) -> tuple[bytes, str] | None:
+    try:
+        entries = {
+            entry.name.casefold(): entry for entry in path.parent.iterdir() if entry.is_file()
+        }
+    except OSError:
+        return None
+    for name in COVER_FILENAMES:
+        candidate = entries.get(name)
+        if candidate is None:
+            continue
+        try:
+            data = candidate.read_bytes()
+        except OSError:
+            continue
+        if data:
+            return data, _cover_media_type(data, None)
+    return None
+
+
 def _to_track(track_id: str, path: Path) -> Track:
     title, artist = read_track_tags(path)
     suffix = path.suffix.lower()
@@ -184,7 +307,7 @@ def pick_random_track(session: Session) -> Track:
     return _to_track(track_id, path)
 
 
-def get_track_file(session: Session, *, track_id: str) -> tuple[Track, Path]:
+def _resolve_track_path(session: Session, *, track_id: str) -> tuple[Path, Path]:
     root, index = get_library_index(session)
     path = index.get(track_id)
     if path is None:
@@ -197,4 +320,26 @@ def get_track_file(session: Session, *, track_id: str) -> tuple[Track, Path]:
     resolved = path.resolve()
     if not resolved.is_file() or not resolved.is_relative_to(root):
         raise LibraryError("Трек не найден", status_code=404)
+    return root, resolved
+
+
+def get_track_file(session: Session, *, track_id: str) -> tuple[Track, Path]:
+    _root, resolved = _resolve_track_path(session, track_id=track_id)
     return _to_track(track_id, resolved), resolved
+
+
+def delete_track(session: Session, *, track_id: str) -> None:
+    _root, resolved = _resolve_track_path(session, track_id=track_id)
+    try:
+        resolved.unlink()
+    except OSError as exc:
+        raise LibraryError("Не удалось удалить трек", status_code=500) from exc
+    invalidate_library_cache()
+
+
+def get_track_cover(session: Session, *, track_id: str) -> tuple[bytes, str]:
+    _track, path = get_track_file(session, track_id=track_id)
+    cover = _embedded_cover(path) or _folder_cover(path)
+    if cover is None:
+        raise LibraryError("Обложка не найдена", status_code=404)
+    return cover
