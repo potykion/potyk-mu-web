@@ -101,22 +101,78 @@ async function onLogout(): Promise<void> {
 }
 
 .app-bar {
+  --p-menubar-background: transparent;
+  border: none;
   border-radius: 0;
-  border-left: none;
-  border-right: none;
-  border-top: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.app-bar :deep(.p-menubar-item-content) {
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.55);
+  color: #1e293b;
+  backdrop-filter: blur(8px);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.app-bar :deep(.p-menubar-item-content:hover) {
+  border-color: rgba(15, 23, 42, 0.35);
+  background: rgba(255, 255, 255, 0.82);
+  color: #0f172a;
+}
+
+.app-bar :deep(.p-menubar-item-link) {
+  color: inherit;
 }
 
 .app-bar :deep(.p-menubar-item-active > .p-menubar-item-content) {
-  background: var(--p-surface-100);
-  color: var(--p-surface-700);
+  border-color: #0f172a;
+  background: #1e293b;
+  color: #f8fafc;
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px var(--p-surface-300);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+}
+
+.app-bar :deep(.p-menubar-item-active > .p-menubar-item-content:hover) {
+  border-color: #0f172a;
+  background: #0f172a;
+  color: #ffffff;
 }
 
 .app-bar :deep(.p-menubar-button) {
   position: relative;
   order: -1;
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.55);
+  color: #1e293b;
+}
+
+.bar-end :deep(.p-button) {
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.55);
+  color: #1e293b;
+  backdrop-filter: blur(8px);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.bar-end :deep(.p-button:hover) {
+  border-color: rgba(15, 23, 42, 0.35);
+  background: rgba(255, 255, 255, 0.82);
+  color: #0f172a;
+}
+
+.bar-end :deep(.p-button .p-button-icon) {
+  color: inherit;
 }
 
 .brand {
