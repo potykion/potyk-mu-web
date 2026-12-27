@@ -6,9 +6,11 @@ import type { MenuItem } from "primevue/menuitem";
 import { computed, onBeforeUnmount, ref } from "vue";
 import { disposePlayerPlayback, usePlayerPlayback } from "@/playerPlayback";
 import { usePlayerStore } from "@/stores/player";
+import { useCoverPalette } from "@/useCoverPalette";
 
 const player = usePlayerStore();
 const { track, coverUrl, loading, deleting } = storeToRefs(player);
+const { accentStyle } = useCoverPalette();
 
 const playback = usePlayerPlayback();
 const {
@@ -81,7 +83,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <footer class="player-bar" aria-label="Плеер">
+  <footer class="player-bar" :style="accentStyle" aria-label="Плеер">
     <div class="bar-info">
       <div class="bar-cover">
         <img v-if="coverUrl" :src="coverUrl" alt="" class="bar-cover-image" />
@@ -91,9 +93,6 @@ onBeforeUnmount(() => {
         <div class="bar-title">{{ track?.title || "Ничего не играет" }}</div>
         <div class="bar-artist">{{ track ? artistLabel : "Нажмите «Играть», чтобы начать" }}</div>
       </div>
-    </div>
-
-    <div class="bar-main">
       <div class="bar-controls">
         <Button
           icon="pi pi-step-backward"
@@ -122,7 +121,9 @@ onBeforeUnmount(() => {
           @click="onNext"
         />
       </div>
+    </div>
 
+    <div class="bar-main">
       <div class="bar-progress">
         <span class="time">{{ currentTimeLabel }}</span>
         <input
@@ -173,6 +174,7 @@ onBeforeUnmount(() => {
         title="Действия с треком"
         aria-haspopup="true"
         aria-controls="track-actions-menu"
+        class="action-btn"
         :loading="deleting"
         @click="toggleTrackMenu"
       />
@@ -270,26 +272,28 @@ onBeforeUnmount(() => {
 
 .bar-controls {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 0.4rem;
+  margin-left: 0.5rem;
 }
 
 .skip-btn {
   --p-button-icon-only-width: 2rem;
-  --p-button-secondary-background: #ffffff;
-  --p-button-secondary-hover-background: #f8fafc;
-  --p-button-secondary-active-background: #e2e8f0;
-  --p-button-secondary-border-color: #94a3b8;
-  --p-button-secondary-hover-border-color: #64748b;
-  --p-button-secondary-active-border-color: #64748b;
-  --p-button-secondary-color: #334155;
-  --p-button-secondary-hover-color: #0f172a;
-  --p-button-secondary-active-color: #0f172a;
+  --p-button-secondary-background: transparent;
+  --p-button-secondary-hover-background: var(--player-accent-soft, rgba(59, 130, 246, 0.12));
+  --p-button-secondary-active-background: var(--player-accent-soft, rgba(59, 130, 246, 0.18));
+  --p-button-secondary-border-color: transparent;
+  --p-button-secondary-hover-border-color: transparent;
+  --p-button-secondary-active-border-color: transparent;
+  --p-button-secondary-color: var(--player-accent, #334155);
+  --p-button-secondary-hover-color: var(--player-accent-hover, #0f172a);
+  --p-button-secondary-active-color: var(--player-accent-active, #0f172a);
   width: 2rem;
   height: 2rem;
   padding: 0;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  box-shadow: none;
 }
 
 .skip-btn :deep(.p-button-icon) {
@@ -298,10 +302,19 @@ onBeforeUnmount(() => {
 
 .play-btn {
   --p-button-icon-only-width: 2.5rem;
+  --p-button-primary-background: var(--player-accent, #3b82f6);
+  --p-button-primary-hover-background: var(--player-accent-hover, #2563eb);
+  --p-button-primary-active-background: var(--player-accent-active, #1d4ed8);
+  --p-button-primary-border-color: var(--player-accent, #3b82f6);
+  --p-button-primary-hover-border-color: var(--player-accent-hover, #2563eb);
+  --p-button-primary-active-border-color: var(--player-accent-active, #1d4ed8);
+  --p-button-primary-color: var(--player-on-accent, #ffffff);
+  --p-button-primary-hover-color: var(--player-on-accent, #ffffff);
+  --p-button-primary-active-color: var(--player-on-accent, #ffffff);
   width: 2.5rem;
   height: 2.5rem;
   padding: 0;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 2px 8px var(--player-accent-border, rgba(15, 23, 42, 0.18));
 }
 
 .play-btn :deep(.p-button-icon) {
@@ -354,7 +367,7 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: linear-gradient(
     to right,
-    var(--p-primary-color, #3b82f6) 0 var(--progress),
+    var(--player-accent, #3b82f6) 0 var(--progress),
     #cbd5e1 var(--progress) 100%
   );
 }
@@ -367,7 +380,7 @@ onBeforeUnmount(() => {
   margin-top: -0.2rem;
   border: none;
   border-radius: 50%;
-  background: var(--p-primary-color, #3b82f6);
+  background: var(--player-accent, #3b82f6);
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
 }
 
@@ -380,7 +393,7 @@ onBeforeUnmount(() => {
 .seek::-moz-range-progress {
   height: 0.3rem;
   border-radius: 999px;
-  background: var(--p-primary-color, #3b82f6);
+  background: var(--player-accent, #3b82f6);
 }
 
 .seek::-moz-range-thumb {
@@ -388,7 +401,7 @@ onBeforeUnmount(() => {
   height: 0.7rem;
   border: none;
   border-radius: 50%;
-  background: var(--p-primary-color, #3b82f6);
+  background: var(--player-accent, #3b82f6);
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
 }
 
@@ -402,10 +415,19 @@ onBeforeUnmount(() => {
 
 .volume-btn {
   --p-button-icon-only-width: 1.9rem;
+  --p-button-text-secondary-color: var(--player-accent, #3b82f6);
+  --p-button-text-secondary-hover-background: var(--player-accent-soft, rgba(59, 130, 246, 0.12));
+  --p-button-text-secondary-active-background: var(--player-accent-soft, rgba(59, 130, 246, 0.18));
   width: 1.9rem;
   height: 1.9rem;
   padding: 0;
   font-size: 0.85rem;
+}
+
+.action-btn {
+  --p-button-text-secondary-color: var(--player-accent, #3b82f6);
+  --p-button-text-secondary-hover-background: var(--player-accent-soft, rgba(59, 130, 246, 0.12));
+  --p-button-text-secondary-active-background: var(--player-accent-soft, rgba(59, 130, 246, 0.18));
 }
 
 .volume-slider {
@@ -413,7 +435,7 @@ onBeforeUnmount(() => {
   width: 4.5rem;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 1024px) {
   .player-bar {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
@@ -422,10 +444,17 @@ onBeforeUnmount(() => {
     gap: 0.35rem 0.6rem;
     padding: 0.4rem 0.7rem;
   }
+}
 
+@media (max-width: 720px) {
   .bar-cover {
     width: 2rem;
     height: 2rem;
+  }
+
+  .bar-controls {
+    gap: 0.25rem;
+    margin-left: 0.25rem;
   }
 
   .volume-slider {

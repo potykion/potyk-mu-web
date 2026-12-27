@@ -6,6 +6,7 @@ import { computed } from "vue";
 import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
 import PlayerBar from "@/components/PlayerBar.vue";
 import { useAuthStore } from "@/stores/auth";
+import { useCoverPalette } from "@/useCoverPalette";
 
 type NavItem = MenuItem & {
   route?: { name: string };
@@ -14,6 +15,7 @@ type NavItem = MenuItem & {
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
+const { accentStyle } = useCoverPalette();
 const showShell = computed(() => !route.meta.public);
 
 const activeSection = computed(() => {
@@ -49,7 +51,7 @@ async function onLogout(): Promise<void> {
 
 <template>
   <div class="app-shell">
-    <div v-if="showShell" class="app-top">
+    <div v-if="showShell" class="app-top" :style="accentStyle">
       <Menubar :model="items" class="app-bar">
         <template #start>
           <RouterLink :to="{ name: 'home' }" class="brand">potyk-mu</RouterLink>
@@ -111,10 +113,10 @@ async function onLogout(): Promise<void> {
 }
 
 .app-bar :deep(.p-menubar-item-content) {
-  border: 1px solid rgba(15, 23, 42, 0.18);
+  border: 1px solid var(--player-accent-border, rgba(15, 23, 42, 0.18));
   border-radius: 0.65rem;
   background: rgba(255, 255, 255, 0.24);
-  color: #1e293b;
+  color: var(--player-accent, #1e293b);
   backdrop-filter: blur(12px);
   transition:
     background-color 0.15s ease,
@@ -123,9 +125,9 @@ async function onLogout(): Promise<void> {
 }
 
 .app-bar :deep(.p-menubar-item-content:hover) {
-  border-color: rgba(15, 23, 42, 0.32);
-  background: rgba(255, 255, 255, 0.45);
-  color: #0f172a;
+  border-color: var(--player-accent, rgba(15, 23, 42, 0.32));
+  background: var(--player-accent-soft, rgba(255, 255, 255, 0.45));
+  color: var(--player-accent-hover, #0f172a);
 }
 
 .app-bar :deep(.p-menubar-item-link) {
@@ -133,34 +135,40 @@ async function onLogout(): Promise<void> {
 }
 
 .app-bar :deep(.p-menubar-item-active > .p-menubar-item-content) {
-  border-color: rgba(15, 23, 42, 0.55);
-  background: rgba(15, 23, 42, 0.68);
-  color: #f8fafc;
+  border-color: var(--player-accent, rgba(15, 23, 42, 0.55));
+  background: var(--player-accent, rgba(15, 23, 42, 0.68));
+  color: var(--player-on-accent, #f8fafc);
   font-weight: 600;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 4px 14px var(--player-accent-border, rgba(15, 23, 42, 0.18));
 }
 
 .app-bar :deep(.p-menubar-item-active > .p-menubar-item-content:hover) {
-  border-color: rgba(15, 23, 42, 0.7);
-  background: rgba(15, 23, 42, 0.8);
-  color: #ffffff;
+  border-color: var(--player-accent-hover, rgba(15, 23, 42, 0.7));
+  background: var(--player-accent-hover, rgba(15, 23, 42, 0.8));
+  color: var(--player-on-accent, #ffffff);
 }
 
 .app-bar :deep(.p-menubar-button) {
   position: relative;
   order: -1;
-  border: 1px solid rgba(15, 23, 42, 0.18);
+  border: 1px solid var(--player-accent-border, rgba(15, 23, 42, 0.18));
   border-radius: 0.65rem;
   background: rgba(255, 255, 255, 0.24);
-  color: #1e293b;
+  color: var(--player-accent, #1e293b);
   backdrop-filter: blur(12px);
 }
 
+.app-bar :deep(.p-menubar-button:hover) {
+  border-color: var(--player-accent, rgba(15, 23, 42, 0.32));
+  background: var(--player-accent-soft, rgba(255, 255, 255, 0.45));
+  color: var(--player-accent-hover, #0f172a);
+}
+
 .bar-end :deep(.p-button) {
-  border: 1px solid rgba(15, 23, 42, 0.18);
+  border: 1px solid var(--player-accent-border, rgba(15, 23, 42, 0.18));
   border-radius: 0.65rem;
   background: rgba(255, 255, 255, 0.24);
-  color: #1e293b;
+  color: var(--player-accent, #1e293b);
   backdrop-filter: blur(12px);
   transition:
     background-color 0.15s ease,
@@ -169,9 +177,9 @@ async function onLogout(): Promise<void> {
 }
 
 .bar-end :deep(.p-button:hover) {
-  border-color: rgba(15, 23, 42, 0.32);
-  background: rgba(255, 255, 255, 0.45);
-  color: #0f172a;
+  border-color: var(--player-accent, rgba(15, 23, 42, 0.32));
+  background: var(--player-accent-soft, rgba(255, 255, 255, 0.45));
+  color: var(--player-accent-hover, #0f172a);
 }
 
 .bar-end :deep(.p-button .p-button-icon) {

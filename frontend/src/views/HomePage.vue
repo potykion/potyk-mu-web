@@ -5,9 +5,11 @@ import Message from "primevue/message";
 import { computed } from "vue";
 import { usePlayerPlayback } from "@/playerPlayback";
 import { usePlayerStore } from "@/stores/player";
+import { useCoverPalette } from "@/useCoverPalette";
 
 const player = usePlayerStore();
 const { track, coverUrl, loading, error } = storeToRefs(player);
+const { accentStyle } = useCoverPalette();
 
 const playback = usePlayerPlayback();
 const { playLabel, artistLabel } = playback;
@@ -28,7 +30,7 @@ async function onNext(): Promise<void> {
 </script>
 
 <template>
-  <main class="page">
+  <main class="page" :style="accentStyle">
     <Transition name="backdrop-fade">
       <div v-if="coverUrl" :key="coverUrl" class="backdrop" aria-hidden="true">
         <img :src="coverUrl" alt="" class="backdrop-image" />
@@ -171,7 +173,7 @@ async function onNext(): Promise<void> {
 }
 
 .cover:focus-visible {
-  outline: 3px solid var(--p-primary-color, #3b82f6);
+  outline: 3px solid var(--player-accent, #3b82f6);
   outline-offset: 3px;
 }
 
@@ -194,14 +196,14 @@ async function onNext(): Promise<void> {
 .main-skip-btn {
   --p-button-icon-only-width: 5.5rem;
   --p-button-secondary-background: transparent;
-  --p-button-secondary-hover-background: rgba(15, 23, 42, 0.06);
-  --p-button-secondary-active-background: rgba(15, 23, 42, 0.12);
+  --p-button-secondary-hover-background: var(--player-accent-soft, rgba(15, 23, 42, 0.06));
+  --p-button-secondary-active-background: var(--player-accent-soft, rgba(15, 23, 42, 0.12));
   --p-button-secondary-border-color: transparent;
   --p-button-secondary-hover-border-color: transparent;
   --p-button-secondary-active-border-color: transparent;
-  --p-button-secondary-color: #334155;
-  --p-button-secondary-hover-color: #0f172a;
-  --p-button-secondary-active-color: #0f172a;
+  --p-button-secondary-color: var(--player-accent, #334155);
+  --p-button-secondary-hover-color: var(--player-accent-hover, #0f172a);
+  --p-button-secondary-active-color: var(--player-accent-active, #0f172a);
   flex: 0 0 auto;
   width: 5.5rem;
   height: 5.5rem;
