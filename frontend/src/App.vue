@@ -4,6 +4,7 @@ import Menubar from "primevue/menubar";
 import type { MenuItem } from "primevue/menuitem";
 import { computed } from "vue";
 import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
+import PlayerBar from "@/components/PlayerBar.vue";
 import { useAuthStore } from "@/stores/auth";
 
 type NavItem = MenuItem & {
@@ -84,6 +85,7 @@ async function onLogout(): Promise<void> {
       </Menubar>
     </div>
     <RouterView />
+    <PlayerBar v-if="showShell" />
   </div>
 </template>
 

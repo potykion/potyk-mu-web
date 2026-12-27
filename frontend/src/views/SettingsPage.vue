@@ -58,7 +58,7 @@ async function onSave(): Promise<void> {
 .page {
   max-width: 48rem;
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: 1.5rem 1.5rem 8rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
