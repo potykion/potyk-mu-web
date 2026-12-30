@@ -119,7 +119,6 @@ function cycleMode(): void {
 }
 
 onMounted(() => {
-  void playback.ensureAudioGraph();
   const canvas = canvasRef.value;
   if (canvas && typeof ResizeObserver === "function") {
     resizeObserver = new ResizeObserver(() => {

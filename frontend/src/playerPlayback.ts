@@ -77,6 +77,7 @@ function createPlayback() {
   const muted = ref(audio.muted);
   const analyser = shallowRef<AnalyserNode | null>(null);
   let audioContext: AudioContext | null = null;
+  let pendingContext: AudioContext | null = null;
   let graphSetup: Promise<void> | null = null;
 
   const playLabel = computed(() => (playing.value ? "Пауза" : "Играть"));
@@ -107,14 +108,51 @@ function createPlayback() {
     audio.muted = muted.value;
   }
 
+  function canStartAudioContext(): boolean {
+    if (typeof navigator === "undefined" || !("userActivation" in navigator)) {
+      return true;
+    }
+    const activation = navigator.userActivation;
+    return Boolean(activation?.isActive || activation?.hasBeenActive);
+  }
+
+  function isAudioContextRunning(context: AudioContext): boolean {
+    return context.state === "running";
+  }
+
+  async function resumeAudioContext(context: AudioContext): Promise<boolean> {
+    if (isAudioContextRunning(context)) {
+      return true;
+    }
+    if (context.state === "closed" || !canStartAudioContext()) {
+      return false;
+    }
+    try {
+      await Promise.race([
+        context.resume(),
+        new Promise<never>((_, reject) => {
+          window.setTimeout(() => {
+            reject(new Error("audio-context-resume-timeout"));
+          }, 300);
+        }),
+      ]);
+    } catch {
+      return isAudioContextRunning(context);
+    }
+    return isAudioContextRunning(context);
+  }
+
+  function unlockAudioGraph(): void {
+    const context = audioContext ?? pendingContext;
+    if (context && context.state === "suspended") {
+      void context.resume();
+    }
+  }
+
   async function setupAudioGraph(): Promise<void> {
     if (audioContext && analyser.value) {
       if (audioContext.state === "suspended") {
-        try {
-          await audioContext.resume();
-        } catch {
-          // Контекст может ждать пользовательский жест.
-        }
+        await resumeAudioContext(audioContext);
       }
       return;
     }
@@ -125,15 +163,12 @@ function createPlayback() {
     }
 
     const context = new Constructor();
-    try {
-      if (context.state === "suspended") {
-        await context.resume();
+    pendingContext = context;
+    const running = await resumeAudioContext(context);
+    if (!running) {
+      if (pendingContext === context) {
+        pendingContext = null;
       }
-    } catch {
-      await context.close().catch(() => undefined);
-      return;
-    }
-    if (context.state !== "running") {
       await context.close().catch(() => undefined);
       return;
     }
@@ -151,10 +186,15 @@ function createPlayback() {
       analyser.value = nextAnalyser;
     } catch {
       await context.close().catch(() => undefined);
+    } finally {
+      if (pendingContext === context) {
+        pendingContext = null;
+      }
     }
   }
 
   function ensureAudioGraph(): Promise<void> {
+    unlockAudioGraph();
     if (!graphSetup) {
       graphSetup = setupAudioGraph().finally(() => {
         graphSetup = null;
@@ -183,7 +223,12 @@ function createPlayback() {
   }
 
   async function playCurrentOrRandom(): Promise<void> {
-    await ensureAudioGraph();
+    // Граф поднимаем в том же жесте, что и Play, но само воспроизведение на него не ждём:
+    // без жеста Chrome может навсегда оставить AudioContext.resume() в pending.
+    void ensureAudioGraph();
+    if (audioContext?.state === "suspended") {
+      await resumeAudioContext(audioContext);
+    }
     if (player.audioUrl && !audio.ended) {
       try {
         await audio.play();
@@ -437,12 +482,15 @@ function createPlayback() {
         }
         audio.src = url;
         applyVolume();
-        await ensureAudioGraph();
+        if (audioContext?.state === "suspended") {
+          await resumeAudioContext(audioContext);
+        }
         try {
           await audio.play();
         } catch {
           playing.value = false;
         }
+        void ensureAudioGraph();
       },
     );
 
@@ -479,6 +527,10 @@ function createPlayback() {
     audio.removeAttribute("src");
     audio.load();
     analyser.value = null;
+    if (pendingContext && pendingContext !== audioContext) {
+      void pendingContext.close();
+      pendingContext = null;
+    }
     if (audioContext) {
       void audioContext.close();
       audioContext = null;
